@@ -1,11 +1,17 @@
-/* ===========================
+/* ============================================================
    GESTLUX - PÁGINA INICIAL
-   =========================== */
+   ============================================================ */
 (function () {
   'use strict';
 
+  /* ------------------------------------------------------------------
+     Dados de módulos (vindos de data.js)
+     ------------------------------------------------------------------ */
   const modulos = (window.GESTLUX && window.GESTLUX.modulos) || [];
 
+  /* ------------------------------------------------------------------
+     Renderizar módulos filtrados por setor
+     ------------------------------------------------------------------ */
   function renderizarModulos(filtro) {
     const grid = document.getElementById('modulos-grid');
     if (!grid) return;
@@ -27,6 +33,9 @@
     }).join('');
   }
 
+  /* ------------------------------------------------------------------
+     Filtro de módulos via chips
+     ------------------------------------------------------------------ */
   function inicializarFiltroModulos() {
     const chips = document.querySelectorAll('.chip');
     if (!chips.length) return;
@@ -42,6 +51,9 @@
     renderizarModulos('todos');
   }
 
+  /* ------------------------------------------------------------------
+     Menu mobile (hamburger)
+     ------------------------------------------------------------------ */
   function inicializarMenuMobile() {
     const toggle = document.getElementById('nav-toggle');
     const navList = document.querySelector('.nav-list');
@@ -76,6 +88,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Formulário de contato (simulação de envio)
+     ------------------------------------------------------------------ */
   function inicializarFormularioContato() {
     const form = document.getElementById('contato-form');
     if (!form) return;
@@ -101,6 +116,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Efeito de scroll no header
+     ------------------------------------------------------------------ */
   function inicializarHeaderScroll() {
     const header = document.getElementById('header');
     if (!header) return;
@@ -113,6 +131,9 @@
     atualizar();
   }
 
+  /* ------------------------------------------------------------------
+     Ativar link de navegação conforme seção visível
+     ------------------------------------------------------------------ */
   function inicializarNavAtiva() {
     const links = Array.prototype.slice.call(document.querySelectorAll('.nav-link'));
     if (!links.length || !('IntersectionObserver' in window)) return;
@@ -132,6 +153,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Inicialização
+     ------------------------------------------------------------------ */
   function init() {
     inicializarMenuMobile();
     inicializarFiltroModulos();

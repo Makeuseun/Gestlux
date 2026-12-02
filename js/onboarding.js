@@ -1,7 +1,7 @@
-/* ===========================
+/* ============================================================
    GESTLUX - ONBOARDING
    Perguntas + escolha de módulos
-   =========================== */
+   ============================================================ */
 (function () {
   'use strict';
 
@@ -10,12 +10,18 @@
   const perguntasPorSetor = G.perguntasPorSetor || {};
   const modulos = G.modulos || [];
 
+  /* ------------------------------------------------------------------
+     Perguntas genéricas (setor não mapeado)
+     ------------------------------------------------------------------ */
   const perguntasGenericas = [
     { key: 'nome', label: 'Nome da organização', type: 'text', placeholder: 'Ex: Minha Empresa' },
     { key: 'detalhe', label: 'Tipo de negócio', type: 'select', options: ['Serviços', 'Comércio', 'Indústria', 'Outro'] },
     { key: 'tamanho', label: 'Quantidade de pessoas na operação', type: 'number', placeholder: 'Ex: 10' }
   ];
 
+  /* ------------------------------------------------------------------
+     Rótulos de setor para exibição
+     ------------------------------------------------------------------ */
   const rotulosSetor = {
     empresarial: 'Empresarial',
     educacional: 'Educacional',
@@ -24,16 +30,25 @@
     outro: 'Outro'
   };
 
+  /* ------------------------------------------------------------------
+     Escape HTML
+     ------------------------------------------------------------------ */
   function esc(valor) {
     return String(valor == null ? '' : valor).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
 
+  /* ------------------------------------------------------------------
+     Toast auxiliar
+     ------------------------------------------------------------------ */
   function toast(mensagem, tipo) {
     if (window.mostrarToast) window.mostrarToast(mensagem, tipo);
   }
 
+  /* ------------------------------------------------------------------
+     Gerar HTML de um campo de pergunta
+     ------------------------------------------------------------------ */
   function campoHTML(pergunta, respostas) {
     const valor = respostas[pergunta.key] || '';
     let campo;
@@ -55,6 +70,9 @@
     return '<div class="form-group"><label>' + esc(pergunta.label) + '</label>' + campo + '</div>';
   }
 
+  /* ------------------------------------------------------------------
+     Gerar HTML de uma opção de módulo
+     ------------------------------------------------------------------ */
   function moduloHTML(modulo, selecionados) {
     const emBreve = (modulo.tags || []).some(function (tag) { return /em breve/i.test(tag); }) ||
       /em desenvolvimento/i.test(modulo.descricao || '');
@@ -71,6 +89,9 @@
       '</span></label>';
   }
 
+  /* ------------------------------------------------------------------
+     Inicialização
+     ------------------------------------------------------------------ */
   async function init() {
     if (B) {
       try { await B.iniciar(); } catch (e) { /* mantém modo local */ }

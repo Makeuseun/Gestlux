@@ -13,7 +13,9 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
+  <!-- Layout do dashboard -->
   <div class="dashboard-layout">
+    <!-- Sidebar (navegação lateral) -->
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
         <img class="logo-icon" src="favicon.svg" alt="" aria-hidden="true" />
@@ -34,6 +36,7 @@
       </div>
     </aside>
 
+    <!-- Conteúdo principal do dashboard -->
     <main class="dashboard-content">
       <header class="dashboard-header">
         <div class="header-flex">
@@ -55,6 +58,7 @@
         </div>
       </header>
 
+      <!-- Views (páginas internas) -->
       <div id="views">
         <div class="view" id="view-home">
           <section class="metrics-grid" aria-label="Indicadores">
@@ -124,17 +128,24 @@
           </div>
         </div>
 
+        <!-- View: Estoque -->
         <div class="view hidden" id="view-inventory"><div class="view-panel" id="inventory-panel"></div></div>
+        <!-- View: Módulos -->
         <div class="view hidden" id="view-modules"><div class="view-panel" id="modules-panel"></div></div>
+        <!-- View: Relatórios -->
         <div class="view hidden" id="view-reports"><div class="view-panel" id="reports-panel"></div></div>
+        <!-- View: Pessoas -->
         <div class="view hidden" id="view-users"><div class="view-panel" id="users-panel"></div></div>
+        <!-- View: Configurações -->
         <div class="view hidden" id="view-settings"><div class="view-panel" id="settings-panel"></div></div>
       </div>
     </main>
   </div>
 
+  <!-- Datalist de fornecedores -->
   <datalist id="lista-fornecedores"></datalist>
 
+  <!-- Modal: Novo produto -->
   <div class="modal" id="modal-novo-produto" hidden role="dialog" aria-modal="true" aria-labelledby="modal-novo-titulo">
     <div class="modal-caixa">
       <h3 id="modal-novo-titulo">Novo produto</h3>
@@ -172,6 +183,7 @@
     </div>
   </div>
 
+  <!-- Modal: Editar produto -->
   <div class="modal" id="modal-produto" hidden role="dialog" aria-modal="true" aria-labelledby="modal-produto-titulo">
     <div class="modal-caixa">
       <h3 id="modal-produto-titulo">Editar produto</h3>
@@ -214,6 +226,7 @@
     </div>
   </div>
 
+  <!-- Modal: Repor estoque (entrada) -->
   <div class="modal" id="modal-entrada" hidden role="dialog" aria-modal="true" aria-labelledby="modal-entrada-titulo">
     <div class="modal-caixa">
       <h3 id="modal-entrada-titulo">Repor estoque</h3>
@@ -238,6 +251,7 @@
     </div>
   </div>
 
+  <!-- Scripts do dashboard -->
   <script src="js/theme.js"></script>
   <script src="js/data.js"></script>
   <script src="js/config.js"></script>

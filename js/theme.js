@@ -1,12 +1,18 @@
-/* ===========================
-   GESTLUX - TEMA E FEEDBACK
-   =========================== */
+/* ============================================================
+   GESTLUX - TEMA E FEEDBACK (TOAST)
+   ============================================================ */
 (function () {
   'use strict';
 
+  /* ------------------------------------------------------------------
+     Constantes e variáveis de estado
+     ------------------------------------------------------------------ */
   const CHAVE_TEMA = 'gestlux_tema';
   let timerToast = null;
 
+  /* ------------------------------------------------------------------
+     Aplicar tema (claro / escuro)
+     ------------------------------------------------------------------ */
   function aplicarTema(tema) {
     const escuro = tema === 'escuro';
     if (escuro) {
@@ -26,6 +32,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Alternar tema e persistir no localStorage
+     ------------------------------------------------------------------ */
   function alternarTema() {
     const atual = document.documentElement.getAttribute('data-tema') === 'escuro' ? 'escuro' : 'claro';
     const proximo = atual === 'escuro' ? 'claro' : 'escuro';
@@ -33,6 +42,9 @@
     aplicarTema(proximo);
   }
 
+  /* ------------------------------------------------------------------
+     Exibir toast de feedback na tela
+     ------------------------------------------------------------------ */
   function mostrarToast(mensagem, tipo) {
     let toast = document.getElementById('toast');
     if (!toast) {
@@ -54,6 +66,9 @@
     }, 4000);
   }
 
+  /* ------------------------------------------------------------------
+     Inicialização
+     ------------------------------------------------------------------ */
   function init() {
     aplicarTema(localStorage.getItem(CHAVE_TEMA) || 'claro');
     document.querySelectorAll('#theme-toggle').forEach(function (btn) {

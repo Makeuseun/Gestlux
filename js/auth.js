@@ -1,7 +1,7 @@
-/* ===========================
+/* ============================================================
    GESTLUX - AUTENTICAÇÃO
    Supabase (remoto) com fallback local
-   =========================== */
+   ============================================================ */
 (function () {
   'use strict';
 
@@ -10,11 +10,16 @@
   let conviteDados = null;
   let conviteInvalido = false;
 
+  /* ------------------------------------------------------------------
+     Toast auxiliar
+     ------------------------------------------------------------------ */
   function toast(mensagem, tipo) {
     if (window.mostrarToast) window.mostrarToast(mensagem, tipo);
   }
 
-
+  /* ------------------------------------------------------------------
+     Preparar backend e atualizar aviso de modo
+     ------------------------------------------------------------------ */
   async function preparar() {
     if (B) {
       try { await B.iniciar(); } catch (e) { /* fallback local já é o padrão */ }
@@ -22,6 +27,9 @@
     atualizarAviso();
   }
 
+  /* ------------------------------------------------------------------
+     Atualizar aviso de modo de operação
+     ------------------------------------------------------------------ */
   function atualizarAviso() {
     const el = document.getElementById('modo-aviso');
     if (!el || !B) return;
@@ -41,6 +49,9 @@
     }
   }
 
+  /* ------------------------------------------------------------------
+     Aplicar convite por link (parâmetro ?convite=)
+     ------------------------------------------------------------------ */
   async function aplicarConvite() {
     if (!document.getElementById('cadastro-form') || !B) return;
     const params = new URLSearchParams(window.location.search);
@@ -85,6 +96,9 @@
     if (btn) btn.textContent = 'Entrar na organização';
   }
 
+  /* ------------------------------------------------------------------
+     Preencher dados do perfil no dashboard
+     ------------------------------------------------------------------ */
   async function preencherPerfil() {
     const nomeEl = document.getElementById('user-name');
     if (!nomeEl || !B) return;
@@ -109,6 +123,9 @@
     }
   }
 
+  /* ------------------------------------------------------------------
+     Inicializar formulário de login
+     ------------------------------------------------------------------ */
   function iniciarLogin() {
     const form = document.getElementById('login-form');
     if (!form || !B) return;
@@ -138,6 +155,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Inicializar formulário de cadastro
+     ------------------------------------------------------------------ */
   function iniciarCadastro() {
     const form = document.getElementById('cadastro-form');
     if (!form || !B) return;
@@ -191,6 +211,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Inicializar botão de logout
+     ------------------------------------------------------------------ */
   function iniciarLogout() {
     const btn = document.getElementById('logout-btn');
     if (!btn || !B) return;
@@ -201,6 +224,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Inicialização geral
+     ------------------------------------------------------------------ */
   async function init() {
     await preparar();
     await aplicarConvite();

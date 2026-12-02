@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestlux | Apresentação Interativa de Módulos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    @keyframes moduleFadeIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .module-enter {
+      animation: moduleFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .cor-empresarial { color: #2563eb; }
+    .bg-empresarial { background-color: rgba(37, 99, 235, 0.12); }
+    .border-empresarial { border-color: rgba(37, 99, 235, 0.35); }
+
+    .cor-educacional { color: #7c3aed; }
+    .bg-educacional { background-color: rgba(124, 58, 237, 0.12); }
+    .border-educacional { border-color: rgba(124, 58, 237, 0.35); }
+
+    .cor-saude { color: #059669; }
+    .bg-saude { background-color: rgba(5, 150, 105, 0.12); }
+    .border-saude { border-color: rgba(5, 150, 105, 0.35); }
+
+    .cor-varejo { color: #d97706; }
+    .bg-varejo { background-color: rgba(217, 119, 6, 0.12); }
+    .border-varejo { border-color: rgba(217, 119, 6, 0.35); }
+
+    .selo-operacional { color: #10b981; background: rgba(16, 185, 129, 0.12); }
+    .selo-vitrine { color: #2563eb; background: rgba(37, 99, 235, 0.12); }
+    .selo-em-breve { color: #f59e0b; background: rgba(245, 158, 11, 0.15); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- Cabeçalho -->
+  <header class="fixed top-0 left-0 right-0 z-40 border-b border-slate-800/70 bg-slate-950/85 backdrop-blur-md">
+    <div class="relative mx-auto flex max-w-6xl items-center justify-end px-6 py-3.5 sm:px-8">
+      <button
+        type="button"
+        onclick="goToModule(0)"
+        class="group absolute left-1/2 -translate-x-1/2 flex items-center gap-3 text-xl font-extrabold tracking-tight text-white transition hover:opacity-95 sm:text-2xl"
+      >
+        <span class="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 via-amber-400 to-amber-500 text-slate-950 shadow-[0_0_24px_rgba(251,191,36,0.35)] ring-1 ring-amber-200/50 transition-transform duration-300 group-hover:scale-105">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <span class="tracking-tight">Gest<span class="text-amber-400">lux</span></span>
+      </button>
+      <a
+        href="https://gestlux.vercel.app"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3.5 py-1.5 text-xs font-bold text-amber-300 transition hover:bg-amber-400 hover:text-slate-950"
+      >
+        Testar Demonstração →
+      </a>
+    </div>
+  </header>
+
+  <!-- Barra Vertical -->
+  <aside aria-label="Progresso dos módulos" class="fixed left-3 top-1/2 z-40 flex -translate-y-1/2 flex-col items-start sm:left-6">
+    <div class="relative flex flex-col items-start py-2">
+      <div class="absolute top-3.5 bottom-3.5 left-[7px] w-[2px] rounded-full bg-slate-800"></div>
+      <div
+        id="vertical-progress-fill"
+        class="absolute top-3.5 left-[7px] w-[2px] rounded-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.85)] transition-all duration-300"
+        style="height: 0%;"
+      ></div>
+      <div id="vertical-stepper" class="relative z-10 flex flex-col gap-5"></div>
+    </div>
+  </aside>
+
+  <!-- Seta Esquerda -->
+  <button
+    id="btn-prev"
+    onclick="prevModule()"
+    aria-label="Módulo anterior"
+    title="Módulo anterior (Seta Esquerda)"
+    class="fixed left-12 top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-sky-300/40 bg-sky-300 text-slate-950 shadow-lg shadow-sky-400/20 transition hover:scale-105 hover:bg-sky-200 disabled:pointer-events-none disabled:opacity-20 sm:left-48 sm:h-14 sm:w-14"
+  >
+    <svg class="h-6 w-6 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+    </svg>
+  </button>
+
+  <!-- Seta Direita -->
+  <button
+    id="btn-next"
+    onclick="nextModule()"
+    aria-label="Próximo módulo"
+    title="Próximo módulo (Seta Direita)"
+    class="fixed right-3 top-1/2 z-30 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-sky-300/40 bg-sky-300 text-slate-950 shadow-lg shadow-sky-400/20 transition hover:scale-105 hover:bg-sky-200 disabled:pointer-events-none disabled:opacity-20 sm:right-6 sm:h-14 sm:w-14"
+  >
+    <svg class="h-6 w-6 stroke-[2.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+    </svg>
+  </button>
+
+  <!-- Área Principal -->
+  <main class="relative flex min-h-screen items-center justify-center px-24 pt-24 pb-14 sm:px-56">
+    <div class="pointer-events-none fixed top-24 left-1/2 -z-10 h-[380px] w-[680px] -translate-x-1/2 rounded-full bg-amber-400/10 blur-[120px]"></div>
+    <div id="module-stage" class="w-full max-w-5xl"></div>
+  </main>
+
+  <script>
+    /* ============================================================
+       GESTLUX - DADOS COMPARTILHADOS (adaptado de js/data.js)
+       ============================================================ */
+    const GESTLUX_DATA = (function () {
+      'use strict';
+
+      const modulos = [
+        { id: 1, tema: 'empresarial', titulo: 'Gestão de Projetos', icone: 'fa-solid fa-layer-group', descricao: 'Crie, atribua e acompanhe projetos com prazos, responsáveis e status em tempo real.', tags: ['Tarefas', 'Kanban', 'Prazes'] },
+        { id: 2, tema: 'empresarial', titulo: 'Financeiro & Fluxo de Caixa', icone: 'fa-solid fa-money-bill-wave', descricao: 'Controle contas a pagar e receber, acompanhe o fluxo de caixa e gere relatórios. Integração fiscal prevista.', tags: ['Fluxo de caixa', 'Relatórios', 'NF-e em breve'] },
+        { id: 3, tema: 'educacional', titulo: 'Diário de Classe Digital', icone: 'fa-solid fa-book-open-reader', descricao: 'Professores lançam notas e frequência online, acessíveis por alunos e responsáveis.', tags: ['Notas', 'Frequência', 'Boletim'] },
+        { id: 4, tema: 'educacional', titulo: 'Calendário Acadêmico', icone: 'fa-solid fa-calendar-days', descricao: 'Organize feriados, provas, reuniões e eventos escolares em um calendário compartilhado.', tags: ['Eventos', 'Aulas', 'Feriados'] },
+        { id: 5, tema: 'saude', titulo: 'Prontuário Eletrônico', icone: 'fa-solid fa-file-medical', descricao: 'Estrutura para histórico, laudos e evoluções do paciente, com requisitos de LGPD em desenho. Em desenvolvimento.', tags: ['Em breve', 'Laudos', 'LGPD'] },
+        { id: 6, tema: 'saude', titulo: 'Agenda Médica', icone: 'fa-solid fa-calendar-check', descricao: 'Agende consultas e exames com confirmação e lembretes. Integração com SMS/e-mail prevista.', tags: ['Agendamento', 'Lembretes', 'Horários'] },
+        { id: 7, tema: 'varejo', titulo: 'Controle de Estoque', icone: 'fa-solid fa-boxes-stacked', descricao: 'Monitore produtos, níveis mínimos, entradas e saídas com alertas de reposição.', tags: ['Estoque', 'Alertas', 'Inventário'] },
+        { id: 8, tema: 'varejo', titulo: 'PDV e Vendas', icone: 'fa-solid fa-cash-register', descricao: 'Ponto de venda integrado, pedidos e relatórios de vendas por canal.', tags: ['PDV', 'Vendas', 'Relatórios'] }
+      ];
+
+      const configPorSetor = {
+        empresarial: { titulo: 'Painel Empresarial', subtitulo: 'Gestão para {nome}', nomePadrao: 'Minha Empresa', icon: 'fa-solid fa-building', cor: '#2563eb', metrica1: 'R$ 84.200', metrica1Label: 'Receita mensal', metrica2: '23', metrica2Label: 'Projetos ativos', metrica3: '88%', metrica3Label: 'Taxa de conclusão', metrica4: '12', metrica4Label: 'Tarefas pendentes', chartLabel: 'Desempenho financeiro' },
+        educacional: { titulo: 'Painel Educacional', subtitulo: 'Gestão acadêmica para {nome}', nomePadrao: 'Escola Modelo', icon: 'fa-solid fa-school', cor: '#7c3aed', metrica1: '1.240', metrica1Label: 'Alunos matriculados', metrica2: '34', metrica2Label: 'Turmas abertas', metrica3: '94%', metrica3Label: 'Frequência média', metrica4: '6', metrica4Label: 'Aulas hoje', chartLabel: 'Rendimento dos alunos' },
+        saude: { titulo: 'Painel de Saúde', subtitulo: 'Gestão clínica para {nome}', nomePadrao: 'Clínica Saúde', icon: 'fa-solid fa-hospital', cor: '#059669', metrica1: '412', metrica1Label: 'Pacientes atendidos', metrica2: '18', metrica2Label: 'Consultas hoje', metrica3: '12', metrica3Label: 'Exames pendentes', metrica4: '9', metrica4Label: 'Exames hoje', chartLabel: 'Atendimentos por especialidade' },
+        varejo: { titulo: 'Painel de Varejo', subtitulo: 'Gestão comercial para {nome}', nomePadrao: 'Loja Central', icon: 'fa-solid fa-store', cor: '#d97706', metrica1: 'R$ 67.890', metrica1Label: 'Vendas no dia', metrica2: '340', metrica2Label: 'Itens em estoque', metrica3: '12', metrica3Label: 'Baixo estoque', metrica4: '9', metrica4Label: 'Vendas registradas', chartLabel: 'Vendas por categoria' }
+      };
+
+      return { modulos, configPorSetor };
+    })();
+
+    /* ============================================================
+       MÓDULOS DA APRESENTAÇÃO INTERATIVA
+       ============================================================ */
+
+    const setores = [
+      { chave: 'empresarial', label: 'Empresarial', cor: 'cor-empresarial', bg: 'bg-empresarial', border: 'border-empresarial', icone: 'fa-solid fa-building' },
+      { chave: 'educacional', label: 'Educacional', cor: 'cor-educacional', bg: 'bg-educacional', border: 'border-educacional', icone: 'fa-solid fa-school' },
+      { chave: 'saude', label: 'Saúde & Clínicas', cor: 'cor-saude', bg: 'bg-saude', border: 'border-saude', icone: 'fa-solid fa-hospital' },
+      { chave: 'varejo', label: 'Varejo & Comércio', cor: 'cor-varejo', bg: 'bg-varejo', border: 'border-varejo', icone: 'fa-solid fa-store' }
+    ];
+
+    const moduloSelos = {
+      7: 'operacional',
+      8: 'operacional',
+      1: 'vitrine',
+      2: 'vitrine',
+      3: 'vitrine',
+      4: 'vitrine',
+      5: 'em-breve',
+      6: 'vitrine'
+    };
+
+    function seloHTML(idModulo) {
+      const tipo = moduloSelos[idModulo] || 'vitrine';
+      const map = {
+        operacional: { classe: 'selo-operacional', texto: 'Operacional' },
+        vitrine: { classe: 'selo-vitrine', texto: 'Vitrine' },
+        'em-breve': { classe: 'selo-em-breve', texto: 'Em breve' }
+      };
+      const m = map[tipo];
+      return '<em class="modulo-selo ' + m.classe + ' text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">' + m.texto + '</em>';
+    }
+
+    function tagsHTML(tags) {
+      return tags.map(function (tag) {
+        var emBreve = /em breve/i.test(tag);
+        var classe = emBreve ? 'text-amber-400 border-amber-400/30 bg-amber-400/10' : 'text-slate-400 border-slate-700/50 bg-slate-800/50';
+        return '<span class="modulo-tag ' + classe + ' text-xs border px-2 py-0.5 rounded-md">' + tag + '</span>';
+      }).join('');
+    }
+
+    const modules = [
+      {
+        id: "abertura",
+        label: "Abertura",
+        render: function () {
+          return '<div class="module-enter mx-auto max-w-4xl text-center">' +
+            '<div class="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1.5 text-xs font-semibold text-amber-300">' +
+            '<span>Projetado para MEI, Micro e Pequenas Empresas</span></div>' +
+            '<h1 class="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl sm:leading-[1.12]">' +
+            'Gestão comercial na velocidade da <span class="text-amber-400">luz</span>. Moldada <span class="rounded-md bg-amber-400 px-2 text-slate-950">ao</span> seu negócio, sem código.</h1>' +
+            '<p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">' +
+            'Chega de sistemas engessados feitos para grandes indústrias ou planilhas que travam no dia a dia. O Gestlux entrega controle de vendas, estoque e operação com a simplicidade que o pequeno empresário precisa.</p>' +
+            '<div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">' +
+            '<button onclick="goToModule(1)" class="w-full rounded-xl bg-amber-400 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/20 transition hover:bg-amber-300 sm:w-auto sm:text-base">Conhecer os Módulos →</button>' +
+            '<button onclick="nextModule()" class="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-7 py-3.5 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 sm:w-auto sm:text-base">Próximo Módulo (Visão Geral)</button>' +
+            '</div></div>';
+        }
+      },
+      {
+        id: "visao-geral",
+        label: "Visão Geral",
+        render: function () {
+          var setoresHTML = setores.map(function (s) {
+            return '<div class="rounded-2xl border border-slate-800 ' + s.border + '/50 bg-slate-900/60 p-7 hover:border-' + s.cor.split('-')[1] + '-400/50 transition-all duration-300 group">' +
+              '<div class="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl ' + s.bg + ' text-xl ' + s.cor + '">' +
+              '<i class="' + s.icone + '"></i></div>' +
+              '<h3 class="text-lg font-bold text-white group-hover:text-white">' + s.label + '</h3>' +
+              '<p class="mt-2 text-sm leading-relaxed text-slate-400">Módulos dedicados para ' + s.label.toLowerCase() + '.</p>' +
+              '<div class="mt-4 pt-4 border-t border-slate-800/50 flex items-center gap-2">' +
+              '<span class="text-xs font-bold ' + s.cor + '">' + s.label + '</span></div></div>';
+          }).join('');
+
+          return '<div class="module-enter mx-auto max-w-5xl">' +
+            '<div class="text-center">' +
+            '<span class="text-xs font-bold uppercase tracking-widest text-amber-400">Plataforma Multi-setor</span>' +
+            '<h2 class="mt-2 text-3xl font-extrabold text-white sm:text-5xl">Quatro realidades, uma só plataforma</h2>' +
+            '<p class="mx-auto mt-3 max-w-2xl text-sm text-slate-400 sm:text-base">O Gestlux se adapta ao seu segmento. Escolha entre Empresarial, Educacional, Saúde e Varejo — cada um com módulos e métricas próprias.</p></div>' +
+            '<div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">' + setoresHTML + '</div>' +
+            '<div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">' +
+            '<button onclick="nextModule()" class="w-full rounded-xl bg-amber-400 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/20 transition hover:bg-amber-300 sm:w-auto sm:text-base">Explorar Módulos →</button>' +
+            '<button onclick="prevModule()" class="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-7 py-3.5 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 sm:w-auto sm:text-base">Voltar</button>' +
+            '</div></div>';
+        }
+      },
+      {
+        id: "modulos-empresarial",
+        label: "Módulos Empresarial",
+        render: function () { return renderModulosPorSetor('empresarial', 'Empresarial', 'cor-empresarial', 'bg-empresarial', 'border-empresarial'); }
+      },
+      {
+        id: "modulos-educacional",
+        label: "Módulos Educacional",
+        render: function () { return renderModulosPorSetor('educacional', 'Educacional', 'cor-educacional', 'bg-educacional', 'border-educacional'); }
+      },
+      {
+        id: "modulos-saude",
+        label: "Módulos Saúde",
+        render: function () { return renderModulosPorSetor('saude', 'Saúde & Clínicas', 'cor-saude', 'bg-saude', 'border-saude'); }
+      },
+      {
+        id: "modulos-varejo",
+        label: "Módulos Varejo",
+        render: function () { return renderModulosPorSetor('varejo', 'Varejo & Comércio', 'cor-varejo', 'bg-varejo', 'border-varejo'); }
+      },
+      {
+        id: "agente-ia",
+        label: "Agente IA",
+        render: function () {
+          return '<div class="module-enter mx-auto grid max-w-5xl items-center gap-8 md:grid-cols-2">' +
+            '<div>' +
+            '<span class="text-xs font-bold uppercase tracking-widest text-amber-400">Assistente Exclusivo</span>' +
+            '<h2 class="mt-2 text-3xl font-extrabold text-white sm:text-4xl">Agente de IA Gestlux para configurar sem esforço</h2>' +
+            '<p class="mt-4 text-sm leading-relaxed text-slate-400 sm:text-base">Em vez de mexer em configurações complexas, o empresário conversa com o Agente IA do Gestlux para criar campos, organizar categorias e consultar informações do negócio.</p>' +
+            '<ul class="mt-6 space-y-2.5 text-sm text-slate-300">' +
+            '<li class="flex items-center gap-2"><span class="text-amber-400">✓</span> Adaptação guiada em linguagem simples</li>' +
+            '<li class="flex items-center gap-2"><span class="text-amber-400">✓</span> Apoio para layouts prontos ou modo "Crie o Seu"</li>' +
+            '<li class="flex items-center gap-2"><span class="text-amber-400">✓</span> Consultas rápidas sobre estoque e vendas</li>' +
+            '</ul></div>' +
+            '<div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-xl">' +
+            '<div class="mb-4 flex items-center gap-3 border-b border-slate-800 pb-3.5">' +
+            '<div class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 text-sm font-extrabold text-slate-950">IA</div>' +
+            '<div><p class="text-sm font-bold text-white">Agente Gestlux</p><p class="text-xs text-emerald-400">● Configurando seu ambiente</p></div></div>' +
+            '<div class="space-y-3.5 text-sm">' +
+            '<div class="ml-auto max-w-[82%] rounded-2xl rounded-tr-none bg-slate-800 p-3.5 text-slate-200">"Quero controlar validade e lote dos produtos do meu varejo sem complicar o caixa."</div>' +
+            '<div class="max-w-[88%] rounded-2xl rounded-tl-none border border-amber-400/30 bg-amber-400/10 p-3.5 text-slate-200">"Pronto! Adicionei os campos <strong class="text-amber-300">Lote</strong> e <strong class="text-amber-300">Validade</strong> no cadastro de produtos e ativei o alerta de estoque mínimo."</div>' +
+            '</div></div></div>';
+        }
+      },
+      {
+        id: "demonstracao",
+        label: "Testar Demonstração",
+        render: function () {
+          return '<div class="module-enter mx-auto max-w-4xl text-center">' +
+            '<div class="rounded-3xl border border-amber-400/35 bg-gradient-to-b from-slate-900 to-slate-950 p-8 shadow-2xl sm:p-12">' +
+            '<span class="inline-block rounded-full bg-emerald-400/15 px-3.5 py-1 text-xs font-bold text-emerald-300">Etapa Final • Validação Prática</span>' +
+            '<h2 class="mt-4 text-3xl font-extrabold text-white sm:text-5xl">Pronto para ver o Gestlux funcionando?</h2>' +
+            '<p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">Acesse agora o ambiente principal de demonstração focado no varejo e valide na prática como a plataforma simplifica a gestão do seu negócio.</p>' +
+            '<div class="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">' +
+            '<a href="https://gestlux.vercel.app" target="_blank" rel="noopener noreferrer" class="w-full rounded-xl bg-amber-400 px-9 py-4 text-base font-extrabold text-slate-950 shadow-lg shadow-amber-400/25 transition hover:scale-[1.02] hover:bg-amber-300 sm:w-auto">Testar Demonstração →</a>' +
+            '<button onclick="goToModule(0)" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-6 py-4 text-sm font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white sm:w-auto">Reiniciar Apresentação</button>' +
+            '</div></div></div>';
+        }
+      }
+    ];
+
+    function renderModulosPorSetor(tema, labelSetor, corClasse, bgClasse, borderClasse) {
+      var modulosSetor = GESTLUX_DATA.modulos.filter(function (m) { return m.tema === tema; });
+      var config = GESTLUX_DATA.configPorSetor[tema];
+
+      var cardsHTML = modulosSetor.map(function (m) {
+        var emBreve = m.tags.some(function (t) { return /em breve/i.test(t); }) || /em desenvolvimento/i.test(m.descricao || '');
+        var vitrine = m.tema !== 'varejo';
+        var seloTipo = emBreve ? 'em-breve' : (vitrine ? 'vitrine' : 'operacional');
+        var seloMap = {
+          operacional: { classe: 'selo-operacional', texto: 'Operacional' },
+          vitrine: { classe: 'selo-vitrine', texto: 'Vitrine' },
+          'em-breve': { classe: 'selo-em-breve', texto: 'Em breve' }
+        };
+        var selo = seloMap[seloTipo];
+        var tags = tagsHTML(m.tags);
+
+        return '<article class="rounded-2xl border border-slate-800 ' + borderClasse + '/30 bg-slate-900/60 p-6 hover:border-' + borderClasse.split('-')[1] + '-400/50 hover:bg-slate-800/80 transition-all duration-300 group">' +
+          '<div class="flex items-center gap-3 mb-4">' +
+          '<div class="flex h-10 w-10 items-center justify-center rounded-xl ' + bgClasse + ' text-xl ' + corClasse + '"><i class="' + m.icone + '"></i></div>' +
+          '<em class="modulo-selo ' + selo.classe + ' text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">' + selo.texto + '</em>' +
+          '</div>' +
+          '<h3 class="text-lg font-bold text-white group-hover:text-white transition-colors">' + m.titulo + '</h3>' +
+          '<p class="mt-2 text-sm leading-relaxed text-slate-400">' + m.descricao + '</p>' +
+          '<div class="mt-4 flex flex-wrap gap-2">' + tags + '</div>' +
+          '</article>';
+      }).join('');
+
+      return '<div class="module-enter mx-auto max-w-5xl">' +
+        '<div class="text-center">' +
+        '<span class="text-xs font-bold uppercase tracking-widest ' + corClasse + '">' + labelSetor + '</span>' +
+        '<h2 class="mt-2 text-3xl font-extrabold text-white sm:text-5xl">' + config.titulo + '</h2>' +
+        '<p class="mx-auto mt-3 max-w-2xl text-sm text-slate-400 sm:text-base">' + config.subtitulo.replace('{nome}', config.nomePadrao) + ' — ative apenas o que faz sentido para sua operação.</p></div>' +
+        '<div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">' +
+        '<div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"><p class="text-2xl font-extrabold text-white">' + config.metrica1 + '</p><p class="mt-1 text-xs text-slate-400 uppercase tracking-wider">' + config.metrica1Label + '</p></div>' +
+        '<div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"><p class="text-2xl font-extrabold text-white">' + config.metrica2 + '</p><p class="mt-1 text-xs text-slate-400 uppercase tracking-wider">' + config.metrica2Label + '</p></div>' +
+        '<div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"><p class="text-2xl font-extrabold text-white">' + config.metrica3 + '</p><p class="mt-1 text-xs text-slate-400 uppercase tracking-wider">' + config.metrica3Label + '</p></div>' +
+        '<div class="rounded-xl border border-slate-800 bg-slate-900/60 p-5"><p class="text-2xl font-extrabold text-white">' + config.metrica4 + '</p><p class="mt-1 text-xs text-slate-400 uppercase tracking-wider">' + config.metrica4Label + '</p></div>' +
+        '</div>' +
+        '<div class="mt-10 grid gap-6 md:grid-cols-3">' + cardsHTML + '</div>' +
+        '<div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">' +
+        '<button onclick="nextModule()" class="w-full rounded-xl bg-amber-400 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-400/20 transition hover:bg-amber-300 sm:w-auto sm:text-base">Próximo Setor →</button>' +
+        '<button onclick="prevModule()" class="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-7 py-3.5 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 sm:w-auto sm:text-base">Voltar</button>' +
+        '</div></div>';
+    }
+
+    var currentIndex = 0;
+
+    function buildVerticalStepper() {
+      var stepper = document.getElementById("vertical-stepper");
+      stepper.innerHTML = modules.map(function (mod, index) {
+        return '<button type="button" onclick="goToModule(' + index + ')" aria-label="' + mod.label + '" class="flex h-4 items-center gap-3 text-left transition">' +
+          '<span id="dot-' + index + '" class="block h-3.5 w-3.5 shrink-0 rounded-full border-2 border-slate-600 bg-slate-950 transition-all duration-300"></span>' +
+          '<span id="label-' + index + '" class="whitespace-nowrap rounded-md border border-amber-400/40 bg-slate-900/95 px-2.5 py-0.5 text-xs font-bold text-amber-300 shadow-md transition-all duration-300" style="display: none;">' + mod.label + '</span>' +
+          '</button>';
+      }).join('');
+    }
+
+    function updateVerticalStepper() {
+      var total = modules.length;
+      var percentage = total > 1 ? (currentIndex / (total - 1)) * 100 : 0;
+      var fill = document.getElementById("vertical-progress-fill");
+      fill.style.height = 'calc(' + percentage + '% - ' + (percentage > 0 ? '14px' : '0px') + ')';
+
+      modules.forEach(function (_, idx) {
+        var dot = document.getElementById('dot-' + idx);
+        var label = document.getElementById('label-' + idx);
+        if (!dot || !label) return;
+        if (idx === currentIndex) {
+          dot.className = "block h-4 w-4 shrink-0 scale-110 rounded-full border-2 border-amber-200 bg-amber-400 shadow-[0_0_14px_rgba(251,191,36,0.95)] transition-all duration-300";
+          label.style.display = "inline-block";
+        } else if (idx < currentIndex) {
+          dot.className = "block h-3.5 w-3.5 shrink-0 rounded-full border-2 border-amber-400 bg-amber-400/75 transition-all duration-300";
+          label.style.display = "none";
+        } else {
+          dot.className = "block h-3.5 w-3.5 shrink-0 rounded-full border-2 border-slate-600 bg-slate-950 transition-all duration-300";
+          label.style.display = "none";
+        }
+      });
+    }
+
+    function renderModule() {
+      var stage = document.getElementById("module-stage");
+      stage.innerHTML = modules[currentIndex].render();
+      document.getElementById("btn-prev").disabled = currentIndex === 0;
+      document.getElementById("btn-next").disabled = currentIndex === modules.length - 1;
+      updateVerticalStepper();
+    }
+
+    function nextModule() {
+      if (currentIndex < modules.length - 1) {
+        currentIndex++;
+        renderModule();
+      }
+    }
+
+    function prevModule() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderModule();
+      }
+    }
+
+    function goToModule(index) {
+      if (index >= 0 && index < modules.length) {
+        currentIndex = index;
+        renderModule();
+      }
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") nextModule();
+      if (e.key === "ArrowLeft") prevModule();
+    });
+
+    buildVerticalStepper();
+    renderModule();
+  </script>
+</body>
+</html>

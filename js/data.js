@@ -1,9 +1,18 @@
-/* ===========================
+/* ============================================================
    GESTLUX - DADOS COMPARTILHADOS
-   =========================== */
+   ============================================================
+
+   Define:
+     - modulos: lista de módulos disponíveis por setor
+     - configPorSetor: configuração de métricas e cores por segmento
+     - perguntasPorSetor: perguntas do onboarding/demo por setor
+   ============================================================ */
 (function () {
   'use strict';
 
+  /* ------------------------------------------------------------------
+     Módulos disponíveis (id, tema, título, ícone, descrição, tags)
+     ------------------------------------------------------------------ */
   const modulos = [
     {
       id: 1,
@@ -71,6 +80,9 @@
     }
   ];
 
+  /* ------------------------------------------------------------------
+     Configuração de métricas e cores por setor
+     ------------------------------------------------------------------ */
   const configPorSetor = {
     empresarial: {
       titulo: 'Painel Empresarial',
@@ -158,6 +170,9 @@
     }
   };
 
+  /* ------------------------------------------------------------------
+     Perguntas do onboarding / demo rápida por setor
+     ------------------------------------------------------------------ */
   const perguntasPorSetor = {
     empresarial: [
       { key: 'nome', label: 'Nome da empresa', type: 'text', placeholder: 'Ex: Minha Empresa Ltda' },

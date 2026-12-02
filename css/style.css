@@ -1,10 +1,12 @@
-/* ===========================
-   GESTÃO FLOW - PROTÓTIPO
-   =========================== */
+/* ============================================================
+   GESTLUX - ESTILOS PRINCIPAIS
+   ============================================================ */
 
 [hidden] { display: none !important; }
 
-/* Variáveis de tema */
+/* ============================================================
+   Variáveis de tema
+   ============================================================ */
 :root {
   --cor-primaria: #2563eb;
   --cor-primaria-escuro: #1d4ed8;
@@ -30,7 +32,9 @@
   --fonte-subtitulo: 1.25rem;
 }
 
-/* Tema escuro */
+/* ============================================================
+   Tema escuro
+   ============================================================ */
 [data-tema="escuro"] {
   --fundo: #0f172a;
   --fundo-suave: #1e293b;
@@ -44,7 +48,9 @@
   --toast-texto: #f8fafc;
 }
 
-/* Reset e base */
+/* ============================================================
+   Reset e base
+   ============================================================ */
 * {
   margin: 0;
   padding: 0;
@@ -82,7 +88,9 @@ img {
   margin: 0 auto;
   padding: 0 1.5rem;
 }
-/* Botões */
+/* ============================================================
+   Botões
+   ============================================================ */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -130,7 +138,9 @@ img {
   width: 100%;
 }
 
-/* Toast */
+/* ============================================================
+   Toast de feedback
+   ============================================================ */
 .toast {
   position: fixed;
   top: 1.5rem;
@@ -157,7 +167,9 @@ img {
   opacity: 1;
 }
 
-/* Header */
+/* ============================================================
+   Header
+   ============================================================ */
 .header {
   position: sticky;
   top: 0;
@@ -252,7 +264,9 @@ img {
   cursor: pointer;
 }
 
-/* Hero */
+/* ============================================================
+   Hero
+   ============================================================ */
 .hero {
   padding: 5rem 0;
   background-color: var(--fundo-suave);
@@ -406,7 +420,9 @@ img {
   color: var(--cor-secundaria);
 }
 
-/* Seções gerais */
+/* ============================================================
+   Seções gerais
+   ============================================================ */
 .section-header {
   text-align: center;
   margin-bottom: 3rem;
@@ -438,7 +454,9 @@ img {
   font-size: 1.05rem;
 }
 
-/* Módulos */
+/* ============================================================
+   Módulos
+   ============================================================ */
 .modulos {
   padding: 5rem 0;
   background-color: var(--fundo);
@@ -533,7 +551,9 @@ img {
   border: 1px solid var(--borda);
 }
 
-/* Públicos */
+/* ============================================================
+   Públicos (para quem é)
+   ============================================================ */
 .publicos {
   padding: 5rem 0;
   background-color: var(--fundo);
@@ -604,7 +624,9 @@ img {
 .publico-lista li i {
   color: var(--cor-sucesso);
 }
-/* Demo */
+/* ============================================================
+   Demo Rápida
+   ============================================================ */
 .demo {
   padding: 5rem 0;
   background-color: var(--fundo-suave);
@@ -651,7 +673,9 @@ img {
   transition: var(--transicao);
 }
 
-/* Contato */
+/* ============================================================
+   Contato
+   ============================================================ */
 .contato {
   padding: 5rem 0;
   background-color: var(--fundo-suave);
@@ -731,7 +755,9 @@ img {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
-/* Footer */
+/* ============================================================
+   Footer
+   ============================================================ */
 .footer {
   padding: 3rem 0;
   border-top: 1px solid var(--borda);
@@ -783,7 +809,9 @@ img {
   background: var(--fundo-card);
 }
 
-/* Responsivo */
+/* ============================================================
+   Responsivo
+   ============================================================ */
 @media (max-width: 768px) {
   .hero-grid {
     grid-template-columns: 1fr;
@@ -850,9 +878,9 @@ img {
   }
 }
 
-/* ===========================
-   AUTH PAGES
-   =========================== */
+/* ============================================================
+   Páginas de autenticação (login, cadastro, onboarding)
+   ============================================================ */
 .auth-page {
   min-height: 100vh;
   display: flex;
@@ -977,9 +1005,9 @@ img {
   text-decoration: underline;
 }
 
-/* ===========================
-   DASHBOARD
-   =========================== */
+/* ============================================================
+   Dashboard
+   ============================================================ */
 .dashboard-layout {
   display: flex;
   height: 100vh;
@@ -1300,9 +1328,9 @@ img {
   }
 }
 
-/* ===========================
-   DEMO RÁPIDA - FORMULÁRIO DINÂMICO
-   =========================== */
+/* ============================================================
+   Demo Rápida - Formulário dinâmico
+   ============================================================ */
 .demo-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1693,9 +1721,9 @@ img {
   }
 }
 
-/* ===========================
-   AJUSTES FINAIS / PROTÓTIPO
-   =========================== */
+/* ============================================================
+   Ajustes finais / Utilitários
+   ============================================================ */
 
 /* Utilitários */
 .hidden { display: none !important; }
@@ -1705,7 +1733,7 @@ img {
   outline-offset: 2px;
 }
 
-/* Header */
+/* Header com scroll */
 .header.rolado {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
@@ -1773,7 +1801,7 @@ img {
   border-color: transparent;
 }
 
-/* Dashboard: áreas de conteúdo adicionais */
+/* Dashboard: áreas de conteúdo adicionais (views) */
 .view-panel {
   padding: 1.5rem 2rem;
 }
@@ -1822,9 +1850,9 @@ img {
   }
 }
 
-/* ===========================
-   OPERAÇÃO / ESTOQUE / RELATÓRIOS
-   =========================== */
+/* ============================================================
+   Operação / Estoque / Relatórios
+   ============================================================ */
 
 .modo-badge {
   font-size: 0.7rem;

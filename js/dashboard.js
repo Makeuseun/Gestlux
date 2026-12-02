@@ -1,7 +1,7 @@
-/* ===========================
+/* ============================================================
    GESTLUX - DASHBOARD OPERACIONAL
    Dados reais do backend com fallback local
-   =========================== */
+   ============================================================ */
 (function () {
   'use strict';
 
@@ -18,22 +18,34 @@
   let filtroVendedor = '';
   let filtroTipoMov = '';
 
+  /* ------------------------------------------------------------------
+     Utilitários: esc, substituir, toast
+     ------------------------------------------------------------------ */
   function esc(valor) {
     return String(valor == null ? '' : valor).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
 
+  /* ------------------------------------------------------------------
+     Substituir placeholders {chave} em textos
+     ------------------------------------------------------------------ */
   function substituir(texto, mapa) {
     return String(texto || '').replace(/\{(\w+)\}/g, function (_, chave) {
       return Object.prototype.hasOwnProperty.call(mapa, chave) ? String(mapa[chave]) : '{' + chave + '}';
     });
   }
 
+  /* ------------------------------------------------------------------
+     Toast auxiliar
+     ------------------------------------------------------------------ */
   function toast(mensagem, tipo) {
     if (window.mostrarToast) window.mostrarToast(mensagem, tipo);
   }
 
+  /* ------------------------------------------------------------------
+     Carregar fornecedores no datalist
+     ------------------------------------------------------------------ */
   async function carregarFornecedores() {
     const lista = document.getElementById('lista-fornecedores');
     if (!lista || !B) return;
@@ -48,11 +60,17 @@
     }).join('');
   }
 
+  /* ------------------------------------------------------------------
+     Converter para número seguro
+     ------------------------------------------------------------------ */
   function numero(valor) {
     const n = Number(valor);
     return isFinite(n) ? n : 0;
   }
 
+  /* ------------------------------------------------------------------
+     Format valor como dinheiro BRL
+     ------------------------------------------------------------------ */
   function dinheiro(valor) {
     return 'R$ ' + numero(valor).toLocaleString('pt-BR', {
       minimumFractionDigits: 2,
@@ -60,6 +78,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Retornar módulos ativos da organização
+     ------------------------------------------------------------------ */
   function modulosAtivos() {
     const org = (usuarioAtual && usuarioAtual.organizacao) || {};
     const selecionados = (org.modulos || []).map(String);
@@ -67,10 +88,16 @@
     return modulos.filter(function (m) { return selecionados.indexOf(String(m.id)) !== -1; });
   }
 
+  /* ------------------------------------------------------------------
+     Papel do usuário atual
+     ------------------------------------------------------------------ */
   function papelAtual() {
     return (usuarioAtual && usuarioAtual.papel) || 'operador';
   }
 
+  /* ------------------------------------------------------------------
+     Verificar se papel pode acessar uma view
+     ------------------------------------------------------------------ */
   function podeAcessar(view) {
     const papel = papelAtual();
     if (papel === 'admin') return true;
@@ -80,16 +107,25 @@
     return ['home', 'inventory', 'reports'].indexOf(view) !== -1;
   }
 
+  /* ------------------------------------------------------------------
+     Verificar se papel pode gerenciar produtos
+     ------------------------------------------------------------------ */
   function podeGerenciarProdutos() {
     return ['admin', 'gerente'].indexOf(papelAtual()) !== -1;
   }
 
+  /* ------------------------------------------------------------------
+     HTML de tela sem permissão
+     ------------------------------------------------------------------ */
   function semPermissaoHTML() {
     return '<div class="card"><div class="card-header"><h3>' + esc('Sem permissão') + '</h3></div>' +
       '<div class="card-body"><p class="texto-suave">' +
       esc('Seu papel não tem acesso a esta área.') + '</p></div></div>';
   }
 
+  /* ------------------------------------------------------------------
+     Aplicar preferências de navegação (ocultar itens por papel/módulo)
+     ------------------------------------------------------------------ */
   function aplicarPreferenciasNav() {
     const org = (usuarioAtual && usuarioAtual.organizacao) || {};
     const temSelecao = !!(org.modulos && org.modulos.length);
@@ -106,11 +142,17 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Formatar data curta (dd/mm/aaaa)
+     ------------------------------------------------------------------ */
   function dataCurta(iso) {
     const d = new Date(iso);
     return isNaN(d.getTime()) ? '—' : d.toLocaleDateString('pt-BR');
   }
 
+  /* ------------------------------------------------------------------
+     Formatar data e hora completa
+     ------------------------------------------------------------------ */
   function dataHora(iso) {
     const d = new Date(iso);
     return isNaN(d.getTime()) ? '—' : d.toLocaleString('pt-BR', {
@@ -119,18 +161,27 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Chave de dia no formato aaaa-mm-dd
+     ------------------------------------------------------------------ */
   function chaveDia(d) {
     return d.getFullYear() + '-' +
       String(d.getMonth() + 1).padStart(2, '0') + '-' +
       String(d.getDate()).padStart(2, '0');
   }
 
+  /* ------------------------------------------------------------------
+     Obter nome do produto de uma movimentação
+     ------------------------------------------------------------------ */
   function nomeProduto(mov) {
     if (mov.produto_nome) return mov.produto_nome;
     const produto = dados.produtos.find(function (p) { return p.id === mov.produto_id; });
     return produto ? produto.nome : "Produto";
   }
 
+  /* ------------------------------------------------------------------
+     Vendas nos últimos 30 dias
+     ------------------------------------------------------------------ */
   function vendas30() {
     const corte = Date.now() - 30 * 86400000;
     return dados.movimentacoes.filter(function (m) {
@@ -138,12 +189,18 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Produtos abaixo do estoque mínimo
+     ------------------------------------------------------------------ */
   function produtosEmAlerta() {
     return dados.produtos.filter(function (p) {
       return numero(p.quantidade) <= numero(p.minimo);
     });
   }
 
+  /* ------------------------------------------------------------------
+     Carregar dados do backend
+     ------------------------------------------------------------------ */
   async function carregar() {
     if (!B) return;
 
@@ -161,11 +218,17 @@
     }
   }
 
+  /* ------------------------------------------------------------------
+     Recarregar dados e renderizar view atual
+     ------------------------------------------------------------------ */
   async function recarregarEAtualizar() {
     await carregar();
     await renderizarViewAtual();
   }
 
+  /* ------------------------------------------------------------------
+     Atualizar badge de modo (local / remoto)
+     ------------------------------------------------------------------ */
   function atualizarModoBadge() {
     const badge = document.getElementById('modo-badge');
     if (!badge || !B) return;
@@ -174,6 +237,9 @@
     badge.title = B.remoto ? 'Postgres + Auth + RLS' : 'localStorage';
   }
 
+  /* ------------------------------------------------------------------
+     Atualizar cabeçalho da view atual
+     ------------------------------------------------------------------ */
   function atualizarCabecalho() {
     const cfg = views[viewAtual] || views.home;
     const org = (usuarioAtual && usuarioAtual.organizacao) || {};
@@ -200,11 +266,17 @@
     atualizarModoBadge();
   }
 
+  /* ------------------------------------------------------------------
+     Definir texto de um elemento por id
+     ------------------------------------------------------------------ */
   function definirValor(id, valor) {
     const el = document.getElementById(id);
     if (el) el.textContent = valor;
   }
 
+  /* ------------------------------------------------------------------
+     Definir texto de tendência de uma métrica
+     ------------------------------------------------------------------ */
   function definirTrend(id, texto, classe) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -212,6 +284,9 @@
     el.textContent = texto;
   }
 
+  /* ------------------------------------------------------------------
+     Atualizar cards de métricas principais
+     ------------------------------------------------------------------ */
   function atualizarMetricas() {
     const vendas = vendas30();
     const total = vendas.reduce(function (soma, m) { return soma + numero(m.valor); }, 0);
@@ -229,6 +304,9 @@
     definirTrend('metrica-pedidos-trend', "Últimos 7 dias", 'neutral');
   }
 
+  /* ------------------------------------------------------------------
+     Renderizar gráfico de vendas (Chart.js)
+     ------------------------------------------------------------------ */
   function renderizarGrafico() {
     const canvas = document.getElementById('performanceChart');
     if (!canvas) return;
@@ -301,6 +379,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Atualizar tabela de vendas recentes
+     ------------------------------------------------------------------ */
   function atualizarVendasRecentes() {
     const body = document.getElementById('vendas-recentes-body');
     if (!body) return;
@@ -324,6 +405,9 @@
     }).join('');
   }
 
+  /* ------------------------------------------------------------------
+     Renderizar lista de módulos ativos
+     ------------------------------------------------------------------ */
   function renderModulos(painel, filtro) {
     if (!podeAcessar('modules')) {
       painel.innerHTML = semPermissaoHTML();
@@ -376,11 +460,17 @@
     { valor: 'outros', rotulo: 'Outros' }
   ];
 
+  /* ------------------------------------------------------------------
+     Rótulo legível do tipo de produto
+     ------------------------------------------------------------------ */
   function rotuloTipoProduto(valor) {
     const tipo = tiposProduto.find(function (t) { return t.valor === valor; });
     return tipo ? tipo.rotulo : '—';
   }
 
+  /* ------------------------------------------------------------------
+     Opções do filtro de tipo de produto
+     ------------------------------------------------------------------ */
   function opcoesTipoProdutoAtual() {
     const opcoes = [
       { valor: '', rotulo: 'Todos os tipos' },
@@ -392,6 +482,9 @@
     }).join('');
   }
 
+  /* ------------------------------------------------------------------
+     Renderizar painel de estoque
+     ------------------------------------------------------------------ */
   function renderEstoque(painel) {
     painel.innerHTML =
       '<section class="card-body estoque-lista">' +
@@ -418,6 +511,9 @@
     ligarEventosEstoque();
   }
 
+  /* ------------------------------------------------------------------
+     HTML de alerta de estoque baixo
+     ------------------------------------------------------------------ */
   function alertaEstoqueHTML() {
     const alertas = produtosEmAlerta();
     if (!alertas.length) return '';
@@ -432,6 +528,9 @@
       '<p>' + nomesAlerta + '</p></div></div>';
   }
 
+  /* ------------------------------------------------------------------
+     Filtrar produtos por busca e tipo
+     ------------------------------------------------------------------ */
   function produtosFiltrados() {
     const termo = buscaEstoque.trim().toLowerCase();
     return dados.produtos.filter(function (p) {
@@ -446,6 +545,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     HTML da tabela de estoque
+     ------------------------------------------------------------------ */
   function tabelaEstoqueHTML() {
     if (!dados.produtos.length) {
       return '<p class="tabela-vazia">' + esc("Nenhum produto cadastrado. Clique em Novo produto para começar.") + '</p>';
@@ -509,6 +611,9 @@
       '</tr></thead><tbody>' + linhas + '</tbody></table></div>';
   }
 
+  /* ------------------------------------------------------------------
+     Atualizar alerta e tabela de estoque
+     ------------------------------------------------------------------ */
   function atualizarEstoqueTabela() {
     const alerta = document.getElementById('estoque-alerta');
     const tabela = document.getElementById('estoque-tabela');
@@ -516,6 +621,9 @@
     if (tabela) tabela.innerHTML = tabelaEstoqueHTML();
   }
 
+  /* ------------------------------------------------------------------
+     Verificar se SKU já está cadastrado
+     ------------------------------------------------------------------ */
   function skuDuplicado(sku, idIgnorado) {
     const alvo = String(sku || '').trim().toLowerCase();
     if (!alvo) return false;
@@ -524,6 +632,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Abrir modal de novo produto
+     ------------------------------------------------------------------ */
   function abrirModalNovoProduto() {
     const modal = document.getElementById('modal-novo-produto');
     if (!modal) return;
@@ -534,11 +645,17 @@
     if (nome) nome.focus();
   }
 
+  /* ------------------------------------------------------------------
+     Fechar modal de novo produto
+     ------------------------------------------------------------------ */
   function fecharModalNovoProduto() {
     const modal = document.getElementById('modal-novo-produto');
     if (modal) modal.hidden = true;
   }
 
+  /* ------------------------------------------------------------------
+     Ligar eventos de interação no estoque
+     ------------------------------------------------------------------ */
   function ligarEventosEstoque() {
     const botaoNovo = document.getElementById('btn-novo-produto');
     if (botaoNovo) botaoNovo.addEventListener('click', abrirModalNovoProduto);
@@ -632,6 +749,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     HTML do histórico de movimentações de um produto
+     ------------------------------------------------------------------ */
   function historicoProdutoHTML(produto) {
     const movs = dados.movimentacoes.filter(function (m) {
       return m.produto_id === produto.id || (!m.produto_id && m.produto_nome === produto.nome);
@@ -656,6 +776,9 @@
     }).join('') + '</ul>';
   }
 
+  /* ------------------------------------------------------------------
+     Abrir modal de edição de produto
+     ------------------------------------------------------------------ */
   function abrirModalProduto(produto) {
     const modal = document.getElementById('modal-produto');
     if (!modal || !produto) return;
@@ -679,11 +802,17 @@
     document.getElementById('modal-nome').focus();
   }
 
+  /* ------------------------------------------------------------------
+     Fechar modal de edição de produto
+     ------------------------------------------------------------------ */
   function fecharModalProduto() {
     const modal = document.getElementById('modal-produto');
     if (modal) modal.hidden = true;
   }
 
+  /* ------------------------------------------------------------------
+     Registrar eventos dos modais (novo, editar)
+     ------------------------------------------------------------------ */
   function registrarEventosModal() {
     const modalNovo = document.getElementById('modal-novo-produto');
     if (modalNovo) {
@@ -800,6 +929,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Abrir modal de entrada de estoque (reposição)
+     ------------------------------------------------------------------ */
   function abrirModalEntrada(produto) {
     const modal = document.getElementById('modal-entrada');
     if (!modal || !produto) return;
@@ -815,11 +947,17 @@
     document.getElementById('entrada-qtd').focus();
   }
 
+  /* ------------------------------------------------------------------
+     Fechar modal de entrada de estoque
+     ------------------------------------------------------------------ */
   function fecharModalEntrada() {
     const modal = document.getElementById('modal-entrada');
     if (modal) modal.hidden = true;
   }
 
+  /* ------------------------------------------------------------------
+     Registrar eventos do modal de entrada
+     ------------------------------------------------------------------ */
   function registrarEventosEntrada() {
     const modal = document.getElementById('modal-entrada');
     if (!modal) return;
@@ -877,11 +1015,17 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Nome do vendedor de uma movimentação
+     ------------------------------------------------------------------ */
   function nomeVendedor(m) {
     if (m && m.vendedor_nome) return String(m.vendedor_nome);
     return 'Sem vendedor';
   }
 
+  /* ------------------------------------------------------------------
+     Origem/rastreabilidade de uma movimentação
+     ------------------------------------------------------------------ */
   function origemMovimentacao(m) {
     const partes = [];
     if (m && m.fornecedor) partes.push(String(m.fornecedor));
@@ -890,6 +1034,9 @@
     return partes.join(' · ');
   }
 
+  /* ------------------------------------------------------------------
+     Lista de vendedores disponíveis
+     ------------------------------------------------------------------ */
   function vendedoresDisponiveis() {
     const nomes = [];
     dados.movimentacoes.forEach(function (m) {
@@ -899,6 +1046,9 @@
     return nomes.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
   }
 
+  /* ------------------------------------------------------------------
+     Filtrar movimentações por período, vendedor e tipo
+     ------------------------------------------------------------------ */
   function movimentacoesFiltradas() {
     const ini = filtroInicio ? new Date(filtroInicio).getTime() : -Infinity;
     const fim = filtroFim ? new Date(filtroFim).getTime() : Infinity;
@@ -912,6 +1062,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     HTML de vendas agrupadas por pessoa
+     ------------------------------------------------------------------ */
   function vendasPorPessoaHTML() {
     const vendas = movimentacoesFiltradas().filter(function (m) { return m.tipo === 'venda'; });
     const grupos = {};
@@ -937,6 +1090,9 @@
     }).join('');
   }
 
+  /* ------------------------------------------------------------------
+     Exportar movimentações filtradas para CSV
+     ------------------------------------------------------------------ */
   function exportarCSV() {
     const linhas = [["Data e hora", "Produto", "Tipo", "Qtd", "Valor", "Vendedor", "Origem", "Observação"]];
 
@@ -970,6 +1126,9 @@
     toast("Arquivo CSV exportado com os filtros aplicados.");
   }
 
+  /* ------------------------------------------------------------------
+     HTML de resumo do relatório
+     ------------------------------------------------------------------ */
   function relatorioResumoHTML() {
     const vendas = movimentacoesFiltradas().filter(function (m) { return m.tipo === 'venda'; });
     const total = vendas.reduce(function (soma, m) { return soma + numero(m.valor); }, 0);
@@ -980,6 +1139,9 @@
       '<div class="resumo-card"><span>' + esc("Vendas no período") + '</span><strong>' + vendas.length + '</strong></div>';
   }
 
+  /* ------------------------------------------------------------------
+     HTML do corpo da tabela de relatório
+     ------------------------------------------------------------------ */
   function relatorioCorpoHTML() {
     const movs = movimentacoesFiltradas().slice(0, 50);
     if (!movs.length) {
@@ -1001,6 +1163,9 @@
     }).join('');
   }
 
+  /* ------------------------------------------------------------------
+     Atualizar relatório (resumo + corpo + por pessoa)
+     ------------------------------------------------------------------ */
   function atualizarRelatorio() {
     const resumo = document.getElementById('relatorio-resumo');
     const corpo = document.getElementById('relatorio-corpo');
@@ -1010,6 +1175,9 @@
     if (pessoas) pessoas.innerHTML = vendasPorPessoaHTML();
   }
 
+  /* ------------------------------------------------------------------
+     Renderizar painel de relatórios
+     ------------------------------------------------------------------ */
   function renderRelatorios(painel) {
     const vendedores = vendedoresDisponiveis();
     painel.innerHTML =
@@ -1089,22 +1257,34 @@
     if (botao) botao.addEventListener('click', exportarCSV);
   }
 
+  /* ------------------------------------------------------------------
+     Rótulos de papel para exibição
+     ------------------------------------------------------------------ */
   const rotuloPapel = {
     admin: 'Administrador',
     gerente: 'Gerente',
     operador: 'Operador'
   };
 
+  /* ------------------------------------------------------------------
+     Nome legível do papel
+     ------------------------------------------------------------------ */
   function nomePapel(papel) {
     return rotuloPapel[papel] || 'Operador';
   }
 
+  /* ------------------------------------------------------------------
+     Gerar link de convite
+     ------------------------------------------------------------------ */
   function linkConvite(token) {
     const url = new URL('cadastro.html', window.location.href);
     url.searchParams.set('convite', token);
     return url.toString();
   }
 
+  /* ------------------------------------------------------------------
+     Copiar texto para a área de transferência
+     ------------------------------------------------------------------ */
   async function copiarTexto(texto) {
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -1130,6 +1310,9 @@
     return copiado;
   }
 
+  /* ------------------------------------------------------------------
+     Renderizar painel de usuários (pessoas e convites)
+     ------------------------------------------------------------------ */
   async function renderUsuarios(painel) {
     if (!podeAcessar('users')) {
       painel.innerHTML = semPermissaoHTML();
@@ -1300,6 +1483,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Renderizar painel de configurações
+     ------------------------------------------------------------------ */
   async function renderConfiguracoes(painel) {
     if (!podeAcessar('settings')) {
       painel.innerHTML = semPermissaoHTML();
@@ -1414,6 +1600,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Configuração de views disponíveis
+     ------------------------------------------------------------------ */
   const views = {
     home: { title: "Visão Geral", subtitle: "Indicadores reais da sua operação." },
     inventory: { title: "Estoque", subtitle: "Produtos, níveis mínimos e vendas persistidas.", render: renderEstoque },
@@ -1423,6 +1612,9 @@
     settings: { title: "Configurações", subtitle: "Preferências persistidas da sua organização.", render: renderConfiguracoes }
   };
 
+  /* ------------------------------------------------------------------
+     Renderizar view atual conforme viewAtual
+     ------------------------------------------------------------------ */
   async function renderizarViewAtual() {
     if (viewAtual === 'home') {
       atualizarMetricas();
@@ -1438,6 +1630,9 @@
     }
   }
 
+  /* ------------------------------------------------------------------
+     Navegar para uma view (com controle de hash e permissão)
+     ------------------------------------------------------------------ */
   async function irPara(nome) {
     if (!views[nome]) nome = 'home';
     if (!podeAcessar(nome)) {
@@ -1466,6 +1661,9 @@
     }
   }
 
+  /* ------------------------------------------------------------------
+     Registrar eventos de navegação e modais
+     ------------------------------------------------------------------ */
   function registrarEventos() {
     document.querySelectorAll('.sidebar-nav .nav-item').forEach(function (item) {
       item.addEventListener('click', function (e) {
@@ -1492,6 +1690,9 @@
     registrarEventosEntrada();
   }
 
+  /* ------------------------------------------------------------------
+     Inicialização do dashboard
+     ------------------------------------------------------------------ */
   async function init() {
     if (B) {
       try { await B.iniciar(); } catch (e) { /* mantém modo local */ }

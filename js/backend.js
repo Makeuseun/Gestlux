@@ -1,7 +1,7 @@
-/* ===========================
+/* ============================================================
    GESTLUX - CAMADA DE DADOS
    Supabase (remoto) com fallback local
-   =========================== */
+   ============================================================ */
 (function () {
   'use strict';
 
@@ -12,6 +12,9 @@
   let dbLocal = null;
   let iniciado = false;
 
+  /* ------------------------------------------------------------------
+     Utilitários: uid, agora, bancoInicial
+     ------------------------------------------------------------------ */
   function uid() {
     return 'local-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
   }
@@ -58,6 +61,9 @@
     };
   }
 
+  /* ------------------------------------------------------------------
+     Acesso ao banco local (localStorage)
+     ------------------------------------------------------------------ */
   function db() {
     if (dbLocal) return dbLocal;
     try {
@@ -69,10 +75,16 @@
     return dbLocal;
   }
 
+  /* ------------------------------------------------------------------
+     Persistir banco local no localStorage
+     ------------------------------------------------------------------ */
   function salvarDb() {
     localStorage.setItem(CHAVE_DB, JSON.stringify(dbLocal));
   }
 
+  /* ------------------------------------------------------------------
+     Usuário logado no modo local
+     ------------------------------------------------------------------ */
   function usuarioLocal() {
     let salvo = null;
     try {
@@ -90,11 +102,17 @@
     };
   }
 
+  /* ------------------------------------------------------------------
+     Papel do usuário atual
+     ------------------------------------------------------------------ */
   async function papelAtual() {
     const user = await usuario();
     return (user && user.papel) || 'operador';
   }
 
+  /* ------------------------------------------------------------------
+     Exigir papel permitido para operação
+     ------------------------------------------------------------------ */
   async function exigirPapel(permitidos, mensagem) {
     const papel = await papelAtual();
     if (permitidos.indexOf(papel) === -1) {
@@ -103,6 +121,9 @@
     return papel;
   }
 
+  /* ------------------------------------------------------------------
+     Inicializar backend (Supabase ou local)
+     ------------------------------------------------------------------ */
   async function iniciar() {
     if (iniciado) return;
     iniciado = true;
@@ -129,6 +150,9 @@
     db();
   }
 
+  /* ------------------------------------------------------------------
+     Login (remoto ou local)
+     ------------------------------------------------------------------ */
   async function login(email, senha) {
     if (modo === 'remoto') {
       const { data, error } = await cliente.auth.signInWithPassword({ email: email, password: senha });
@@ -141,6 +165,9 @@
     return usuarioLocal();
   }
 
+  /* ------------------------------------------------------------------
+     Cadastro de usuário (remoto ou local)
+     ------------------------------------------------------------------ */
   async function cadastro(nome, email, senha, segmento, tokenConvite) {
     if (modo === 'remoto') {
       const { data, error } = await cliente.auth.signUp({
@@ -186,6 +213,9 @@
     return usuarioLocal();
   }
 
+  /* ------------------------------------------------------------------
+     Validar convite local pendente
+     ------------------------------------------------------------------ */
   function localConviteValido(token) {
     const atual = db();
     if (!atual.convites) atual.convites = [];
@@ -194,7 +224,9 @@
     }) || null;
   }
 
-  // Preferências do onboarding (respostas + módulos ativos).
+  /* ------------------------------------------------------------------
+     Salvar preferências do onboarding (respostas + módulos ativos)
+     ------------------------------------------------------------------ */
   async function salvarOnboarding(respostas, modulos) {
     await exigirPapel(['admin'], 'Somente administradores podem alterar configurações.');
     const dadosRespostas = respostas && typeof respostas === 'object' ? respostas : {};
@@ -215,6 +247,9 @@
     salvarDb();
   }
 
+  /* ------------------------------------------------------------------
+     Logout (remoto ou local)
+     ------------------------------------------------------------------ */
   async function logout() {
     if (modo === 'remoto') {
       await cliente.auth.signOut();
@@ -226,6 +261,9 @@
     });
   }
 
+  /* ------------------------------------------------------------------
+     Obter dados do usuário autenticado
+     ------------------------------------------------------------------ */
   async function usuario() {
     if (modo === 'remoto') {
       const resultado = await cliente.auth.getUser();
@@ -260,6 +298,9 @@
     return usuarioLocal();
   }
 
+  /* ------------------------------------------------------------------
+     Carregar produtos e movimentações
+     ------------------------------------------------------------------ */
   async function carregarDados() {
     if (modo === 'remoto') {
       const [produtos, movimentacoes] = await Promise.all([
@@ -279,8 +320,9 @@
     };
   }
 
-  // Produto criado com estoque inicial é uma entrada real de mercadoria.
-  // Se a quantidade for zero, não há movimentação para registrar.
+  /* ------------------------------------------------------------------
+     Gerar movimentação de entrada inicial para novo produto
+     ------------------------------------------------------------------ */
   function entradaInicial(dados) {
     const quantidade = Math.round(Number(dados.quantidade) || 0);
     if (quantidade <= 0) return null;
@@ -295,6 +337,9 @@
     };
   }
 
+  /* ------------------------------------------------------------------
+     Adicionar novo produto (admin/gerente)
+     ------------------------------------------------------------------ */
   async function adicionarProduto(dados) {
     await exigirPapel(['admin', 'gerente'], 'Somente administradores e gerentes podem cadastrar produtos.');
     if (modo === 'remoto') {
@@ -353,8 +398,9 @@
     return produto;
   }
 
-  // Atualiza o cadastro do produto. Se a quantidade mudar,
-  // registra uma movimentação de ajuste (entrada ou saída).
+  /* ------------------------------------------------------------------
+     Atualizar cadastro do produto (admin/gerente)
+     ------------------------------------------------------------------ */
   async function atualizarProduto(id, dados) {
     await exigirPapel(['admin', 'gerente'], 'Somente administradores e gerentes podem editar produtos.');
     const novaQuantidade = Math.round(Number(dados.quantidade));
@@ -430,9 +476,9 @@
     salvarDb();
   }
 
-  // A exclusão preserva o histórico: se o produto tem vendas/movimentações
-  // registradas, só pode ser excluído com estoque zerado. As movimentações
-  // ficam com produto_nome para continuar nos relatórios.
+  /* ------------------------------------------------------------------
+     Excluir produto (admin/gerente) - preserva histórico
+     ------------------------------------------------------------------ */
   async function excluirProduto(id) {
     await exigirPapel(['admin', 'gerente'], 'Somente administradores e gerentes podem excluir produtos.');
     const mensagemEstoque = 'Este produto tem histórico e ainda tem estoque. Zere o estoque para poder excluí-lo.';
@@ -473,6 +519,9 @@
     salvarDb();
   }
 
+  /* ------------------------------------------------------------------
+     Traduzir erro de SKU duplicado
+     ------------------------------------------------------------------ */
   function traduzirErroProduto(erro) {
     if (erro && erro.code === '23505') {
       return new Error('SKU já cadastrado nesta organização.');
@@ -480,6 +529,9 @@
     return erro;
   }
 
+  /* ------------------------------------------------------------------
+     Registrar venda (baixa estoque + movimentação)
+     ------------------------------------------------------------------ */
   async function registrarVenda(produtoId, quantidade, vendedor) {
     const qtd = Number(quantidade);
     if (!qtd || qtd <= 0) throw new Error('Informe uma quantidade válida.');
@@ -518,7 +570,9 @@
     salvarDb();
   }
 
-  // Entrada manual de estoque: sempre gera uma movimentação do tipo "entrada".
+  /* ------------------------------------------------------------------
+     Registrar entrada manual de estoque
+     ------------------------------------------------------------------ */
   async function registrarEntrada(produtoId, quantidade, observacao, detalhes) {
     const qtd = Number(quantidade);
     if (!qtd || qtd <= 0) throw new Error('Informe uma quantidade válida.');
@@ -561,6 +615,9 @@
     salvarDb();
   }
 
+  /* ------------------------------------------------------------------
+     Salvar configurações da organização (admin)
+     ------------------------------------------------------------------ */
   async function salvarConfig(dados) {
     await exigirPapel(['admin'], 'Somente administradores podem alterar configurações.');
     if (modo === 'remoto') {
@@ -583,6 +640,9 @@
     salvarDb();
   }
 
+  /* ------------------------------------------------------------------
+     Listar usuários da organização (admin/gerente)
+     ------------------------------------------------------------------ */
   async function listarUsuarios() {
     await exigirPapel(['admin', 'gerente'], 'Somente administradores e gerentes podem ver pessoas.');
     if (modo === 'remoto') {
@@ -596,6 +656,9 @@
     return db().usuarios.slice();
   }
 
+  /* ------------------------------------------------------------------
+     Listar fornecedores únicos (para sugestão de preenchimento)
+     ------------------------------------------------------------------ */
   async function listarFornecedores() {
     let nomes = [];
     try {
@@ -626,6 +689,9 @@
       .sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
   }
 
+  /* ------------------------------------------------------------------
+     Obter detalhes de um convite por token
+     ------------------------------------------------------------------ */
   async function detalhesConvite(token) {
     if (!token) throw new Error('Link de convite inválido.');
     if (modo === 'remoto') {
@@ -644,6 +710,9 @@
     };
   }
 
+  /* ------------------------------------------------------------------
+     Criar convite por link (admin/gerente)
+     ------------------------------------------------------------------ */
   async function criarConvite(email, nome, papel) {
     const emailLimpo = String(email || '').trim().toLowerCase();
     if (!emailLimpo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpo)) {
@@ -688,6 +757,9 @@
     return token;
   }
 
+  /* ------------------------------------------------------------------
+     Listar convites da organização (admin/gerente)
+     ------------------------------------------------------------------ */
   async function listarConvites() {
     await exigirPapel(['admin', 'gerente'], 'Somente administradores e gerentes podem ver convites.');
     if (modo === 'remoto') {
@@ -702,6 +774,9 @@
     return atual.convites.slice();
   }
 
+  /* ------------------------------------------------------------------
+     Cancelar convite pendente (admin/gerente)
+     ------------------------------------------------------------------ */
   async function cancelarConvite(token) {
     if (!token) return;
     await exigirPapel(['admin', 'gerente'], 'Somente administradores e gerentes podem cancelar convites.');
@@ -716,6 +791,9 @@
     salvarDb();
   }
 
+  /* ------------------------------------------------------------------
+     Alterar papel de usuário (apenas admin)
+     ------------------------------------------------------------------ */
   async function atualizarPapel(usuarioId, papel) {
     if (!['admin', 'gerente', 'operador'].includes(papel)) throw new Error('Papel inválido.');
     await exigirPapel(['admin'], 'Somente administradores podem alterar papéis.');
@@ -737,6 +815,9 @@
     salvarDb();
   }
 
+  /* ------------------------------------------------------------------
+     Traduzir erro de convite duplicado
+     ------------------------------------------------------------------ */
   function traduzirErroConvite(erro) {
     if (erro && erro.code === '23505') {
       return new Error('Já existe um convite pendente para este e-mail.');
@@ -744,6 +825,9 @@
     return erro;
   }
 
+  /* ------------------------------------------------------------------
+     API pública exposta via window.GESTLUX_BACKEND
+     ------------------------------------------------------------------ */
   window.GESTLUX_BACKEND = {
     iniciar: iniciar,
     get modo() { return modo; },
