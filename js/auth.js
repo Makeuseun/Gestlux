@@ -26,6 +26,16 @@
     const el = document.getElementById('modo-aviso');
     if (!el || !B) return;
 
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('confirmar')) {
+      el.textContent = 'Enviamos um link de confirmação. Abra o e-mail para ativar sua conta.';
+      return;
+    }
+    if (params.get('confirmado')) {
+      el.textContent = 'E-mail confirmado. Ativando seu acesso...';
+      return;
+    }
+
     if (document.getElementById('login-form')) {
       el.textContent = B.remoto
         ? 'Supabase conectado. Demo: demo@gestlux.com.br / Demo@12345'
@@ -165,13 +175,18 @@
           senha: document.getElementById('senha').value,
           segmento: document.getElementById('segmento').value
         };
-        await B.cadastro(
+        const resultado = await B.cadastro(
           dados.nome,
           dados.email,
           dados.senha,
           conviteDados ? conviteDados.segmento : dados.segmento,
           conviteToken || null
         );
+        if (resultado && resultado.pendenteConfirmacao) {
+          toast('Conta criada. Confirme seu e-mail para ativar o acesso.', 'sucesso');
+          window.location.href = 'login.html?confirmar=1';
+          return;
+        }
         window.location.href = conviteDados ? 'dashboard.html' : 'onboarding.html';
       } catch (erro) {
         toast((erro && erro.message) || 'Não foi possível criar a conta.', 'erro');
@@ -209,6 +224,18 @@
     iniciarCadastro();
     iniciarLogout();
     await preencherPerfil();
+
+    if (document.getElementById('login-form') && B && B.remoto && typeof B.garantirPerfil === 'function') {
+      try {
+        const sessao = await B.garantirPerfil();
+        if (sessao) {
+          window.location.href = 'dashboard.html';
+          return;
+        }
+      } catch (e) {
+        toast((e && e.message) || 'Não foi possível ativar seu acesso.', 'erro');
+      }
+    }
 
     if (document.querySelector('.dashboard-layout') && B && B.remoto) {
       let usuario = null;

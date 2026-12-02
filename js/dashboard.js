@@ -1105,6 +1105,20 @@
     return url.toString();
   }
 
+  // O envio automático exigiria backend com service_role. No front,
+  // abrimos o app de e-mail da pessoa com a mensagem já pronta.
+  function linkEmailConvite(email, nome, link) {
+    const saudacao = nome ? 'Olá, ' + nome + '!' : 'Olá!';
+    const assunto = 'Convite para acessar o Gestlux';
+    const corpo = saudacao + '\n\n' +
+      'Você foi convidado(a) a participar do Gestlux, o sistema de gestão da sua organização.\n\n' +
+      'Crie seu acesso por este link:\n' + link + '\n\n' +
+      'Se o link expirar, peça um novo convite ao administrador.';
+    return 'mailto:' + encodeURIComponent(email) +
+      '?subject=' + encodeURIComponent(assunto) +
+      '&body=' + encodeURIComponent(corpo);
+  }
+
   async function copiarTexto(texto) {
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -1184,7 +1198,10 @@
           '<input type="text" readonly value="' + esc(link) + '" aria-label="Link do convite" />' +
           '<button type="button" class="btn btn-outline btn-sm" data-copiar="' + esc(link) + '">' + esc('Copiar') + '</button>' +
           '</div></td>' +
-          '<td><button type="button" class="btn btn-ghost btn-sm" data-cancelar="' + esc(c.token) + '">' + esc('Cancelar') + '</button></td>' +
+          '<td><div class="convite-acoes">' +
+          '<button type="button" class="btn btn-primary btn-sm" data-enviar="' + esc(c.token) + '" data-email="' + esc(c.email) + '" data-nome="' + esc(c.nome || '') + '">' + esc('Enviar') + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-cancelar="' + esc(c.token) + '">' + esc('Cancelar') + '</button>' +
+          '</div></td>' +
           '</tr>';
       }).join('')
       : '<tr><td colspan="5" class="tabela-vazia">' + esc('Nenhum convite pendente.') + '</td></tr>';
@@ -1204,7 +1221,7 @@
       '<section class="card">' +
       '<div class="card-header"><h3>' + esc('Convidar por link') + '</h3></div>' +
       '<div class="card-body">' +
-      '<p class="texto-suave">' + esc('Gere um link, copie e envie para a pessoa. Nenhum e-mail é enviado automaticamente pelo Gestlux.') + '</p>' +
+      '<p class="texto-suave">' + esc('Gere um link e envie para a pessoa. O botão "Enviar" abre seu app de e-mail com a mensagem pronta; o Gestlux não envia e-mail automaticamente.') + '</p>' +
       '<form id="form-convite" class="form-convite">' +
       '<label>' + esc('Nome') + ' <input type="text" id="convite-nome" placeholder="Nome da pessoa" autocomplete="off" /></label>' +
       '<label>' + esc('E-mail') + ' <input type="email" id="convite-email" placeholder="pessoa@empresa.com.br" required /></label>' +
@@ -1267,6 +1284,15 @@
       botao.addEventListener('click', async function () {
         const copiado = await copiarTexto(botao.getAttribute('data-copiar'));
         toast(copiado ? 'Link copiado.' : 'Copie o link manualmente.', copiado ? 'sucesso' : 'erro');
+      });
+    });
+
+    painel.querySelectorAll('[data-enviar]').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        const link = linkConvite(botao.getAttribute('data-enviar'));
+        const email = botao.getAttribute('data-email') || '';
+        const nome = botao.getAttribute('data-nome') || '';
+        window.location.href = linkEmailConvite(email, nome, link);
       });
     });
 

@@ -103,6 +103,46 @@
     return papel;
   }
 
+  // Cria o perfil/organização depois da confirmação de e-mail.
+  // O convite e os dados do cadastro ficam no metadata do usuário.
+  async function garantirPerfil() {
+    if (modo !== 'remoto') return null;
+
+    const resultado = await cliente.auth.getUser();
+    const user = resultado.data && resultado.data.user;
+    if (!user) return null;
+
+    const perfil = await cliente.from('perfis')
+      .select('id')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (perfil.error) throw perfil.error;
+    if (perfil.data) return user;
+
+    const meta = user.user_metadata || {};
+    const nome = String(meta.nome || (user.email || '').split('@')[0] || 'Usuário');
+    const segmento = String(meta.segmento || 'varejo');
+
+    if (meta.convite) {
+      const convite = await cliente.rpc('aceitar_convite', {
+        p_token: meta.convite,
+        p_nome_usuario: nome,
+        p_email_usuario: user.email
+      });
+      if (convite.error) throw convite.error;
+    } else {
+      const criacao = await cliente.rpc('criar_organizacao', {
+        p_nome: nome,
+        p_segmento: segmento,
+        p_nome_usuario: nome,
+        p_email_usuario: user.email
+      });
+      if (criacao.error) throw criacao.error;
+    }
+
+    return user;
+  }
+
   async function iniciar() {
     if (iniciado) return;
     iniciado = true;
@@ -133,6 +173,7 @@
     if (modo === 'remoto') {
       const { data, error } = await cliente.auth.signInWithPassword({ email: email, password: senha });
       if (error) throw error;
+      await garantirPerfil();
       return await usuario() || { nome: email.split('@')[0], email: email };
     }
 
@@ -146,11 +187,18 @@
       const { data, error } = await cliente.auth.signUp({
         email: email,
         password: senha,
-        options: { data: { nome: nome, segmento: segmento || 'varejo' } }
+        options: {
+          data: {
+            nome: nome,
+            segmento: segmento || 'varejo',
+            convite: tokenConvite || null
+          },
+          emailRedirectTo: new URL('login.html?confirmado=1', window.location.href).toString()
+        }
       });
       if (error) throw error;
       if (!data.session) {
-        throw new Error('Confirme o e-mail ou desative a confirmação no Supabase para a demo.');
+        return { pendenteConfirmacao: true, email: email };
       }
 
       if (tokenConvite) {
@@ -184,6 +232,30 @@
     if (convite) convite.status = 'aceito';
     salvarDb();
     return usuarioLocal();
+  }
+
+  async function recuperarSenha(email) {
+    const emailLimpo = String(email || '').trim().toLowerCase();
+    if (!emailLimpo) throw new Error('Informe um e-mail válido.');
+    if (modo !== 'remoto') {
+      throw new Error('O envio de e-mail exige o Supabase conectado.');
+    }
+
+    const { error } = await cliente.auth.resetPasswordForEmail(emailLimpo, {
+      redirectTo: new URL('redefinir-senha.html', window.location.href).toString()
+    });
+    if (error) throw error;
+  }
+
+  async function definirNovaSenha(senha) {
+    const nova = String(senha || '');
+    if (nova.length < 6) throw new Error('A senha deve ter pelo menos 6 caracteres.');
+    if (modo !== 'remoto') {
+      throw new Error('A redefinição de senha exige o Supabase conectado.');
+    }
+
+    const { error } = await cliente.auth.updateUser({ password: nova });
+    if (error) throw error;
   }
 
   function localConviteValido(token) {
@@ -750,6 +822,9 @@
     get remoto() { return modo === 'remoto'; },
     login: login,
     cadastro: cadastro,
+    garantirPerfil: garantirPerfil,
+    recuperarSenha: recuperarSenha,
+    definirNovaSenha: definirNovaSenha,
     logout: logout,
     usuario: usuario,
     carregarDados: carregarDados,
