@@ -60,11 +60,14 @@ for (const nome of [
   'cadastro.html',
   'onboarding.html',
   'dashboard.html',
+  'recuperar-senha.html',
+  'redefinir-senha.html',
   'css/style.css',
   'favicon.svg',
   'js/config.js',
   'js/backend.js',
   'js/onboarding.js',
+  'js/senha.js',
   'supabase/schema.sql',
   'supabase/seed.sql'
 ]) {
@@ -266,6 +269,25 @@ if (!/if \(!podeAcessar\(nome\)\)/.test(dashboard)) {
 }
 if (!dashboardHtml.includes('user-papel') || !dashboard.includes('nomePapel(papelAtual())')) {
   falhar('papel do usuário não aparece no cabeçalho');
+}
+
+// 12. E-mail: recuperação de senha, confirmação de cadastro e convite
+const senha = fs.readFileSync(path.join(raiz, 'js', 'senha.js'), 'utf8');
+const loginHtml = fs.readFileSync(path.join(raiz, 'login.html'), 'utf8');
+for (const trecho of ['resetPasswordForEmail', 'updateUser', 'recuperarSenha', 'definirNovaSenha', 'garantirPerfil', 'emailRedirectTo']) {
+  if (!backend.includes(trecho)) falhar('backend.js não implementa o fluxo de e-mail: ' + trecho);
+}
+for (const trecho of ['recuperar-form', 'redefinir-form', 'recuperarSenha', 'definirNovaSenha']) {
+  if (!senha.includes(trecho)) falhar('senha.js não trata: ' + trecho);
+}
+if (!/recuperar-senha\.html/.test(loginHtml)) {
+  falhar('login.html não oferece o link de recuperação de senha');
+}
+if (!/linkEmailConvite/.test(dashboard) || !/data-enviar/.test(dashboard)) {
+  falhar('convite não oferece envio pelo app de e-mail');
+}
+if (!/pendenteConfirmacao/.test(backend) || !/pendenteConfirmacao/.test(auth)) {
+  falhar('cadastro com confirmação de e-mail não é tratado');
 }
 
 if (erros.length) {

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Criar nova senha | Gestlux</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-container">
+      <div class="auth-brand">
+        <img class="logo-icon" src="favicon.svg" alt="" aria-hidden="true" />
+        <span class="logo-text">Gest<span class="accent">lux</span></span>
+      </div>
+      <div class="auth-card">
+        <h2>Criar nova senha</h2>
+        <p>Defina uma nova senha para acessar sua conta.</p>
+        <form id="redefinir-form" class="auth-form">
+          <div class="form-group">
+            <label for="senha">Nova senha</label>
+            <input type="password" id="senha" name="senha" placeholder="••••••••" autocomplete="new-password" minlength="6" required />
+          </div>
+          <div class="form-group">
+            <label for="senha2">Confirmar nova senha</label>
+            <input type="password" id="senha2" name="senha2" placeholder="••••••••" autocomplete="new-password" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Salvar nova senha</button>
+          <p class="auth-footer">
+            <a href="login.html">Voltar para o login</a>
+          </p>
+          <p class="auth-aviso" id="modo-aviso">Carregando modo de operação...</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/theme.js"></script>
+  <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/senha.js"></script>
+</body>
+</html>
