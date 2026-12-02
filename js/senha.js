@@ -22,7 +22,11 @@
     }
     if (!B || !B.remoto) {
       aviso('Recuperação por e-mail indisponível no modo local. Conecte o Supabase para usar este recurso.');
+      return;
     }
+    aviso(document.getElementById('recuperar-form')
+      ? 'Supabase conectado. O link será enviado para o e-mail informado.'
+      : 'Supabase conectado. Defina sua nova senha abaixo.');
   }
 
   function iniciarRecuperar() {
