@@ -31,5 +31,7 @@ CI leve: cada push roda `node scripts/check.js` no GitHub (sintaxe, referências
 
 - Indicadores, estoque, vendas, relatórios e CSV usam dados reais quando conectado.
 - Demo Rápida gera uma projeção ilustrativa a partir das respostas.
+- Sem SMTP: não há confirmação nem recuperação de senha por e-mail. Convites são links copiados.
+- Perfil com foto, estatísticas de vendas e exclusão de conta (própria ou por admin).
 - Não há cliente pagante nem piloto real ainda: use “pronto para o primeiro piloto”.
 - NF-e, prontuário e integrações marcadas como “em breve” não estão implementados.

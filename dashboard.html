@@ -16,8 +16,13 @@
   <div class="dashboard-layout">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
-        <img class="logo-icon" src="favicon.svg" alt="" aria-hidden="true" />
-        <span class="brand-name">Gest<span class="accent">lux</span></span>
+        <div class="brand-lockup">
+          <img class="logo-icon" src="favicon.svg" alt="" aria-hidden="true" />
+          <span class="brand-name">Gest<span class="accent">lux</span></span>
+        </div>
+        <button type="button" class="perfil-gatilho" id="perfil-gatilho" aria-label="Abrir meu perfil" title="Meu perfil">
+          <img src="https://ui-avatars.com/api/?name=Usuario&background=2563eb&color=fff" alt="Usuário" class="user-avatar" id="user-avatar" />
+        </button>
       </div>
       <nav class="sidebar-nav" aria-label="Navegação do painel">
         <ul>
@@ -46,11 +51,9 @@
             <button class="btn btn-outline btn-icone" id="theme-toggle" aria-label="Ativar tema escuro">
               <i class="fa-solid fa-moon"></i>
             </button>
-            <div class="user-profile">
-              <img src="https://ui-avatars.com/api/?name=Usuario&background=2563eb&color=fff" alt="Usuário" class="user-avatar" id="user-avatar" />
-              <span class="user-name" id="user-name">Usuário Demo</span>
-              <span class="badge badge-outline" id="user-papel">Administrador</span>
-            </div>
+            <a href="#settings" class="btn btn-outline btn-icone" id="header-settings" aria-label="Abrir configurações" title="Configurações" hidden>
+              <i class="fa-solid fa-gear"></i>
+            </a>
           </div>
         </div>
       </header>
@@ -235,6 +238,71 @@
           <button type="submit" class="btn btn-primary">Registrar entrada</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modal-perfil" hidden role="dialog" aria-modal="true" aria-labelledby="modal-perfil-titulo">
+    <div class="modal-caixa perfil-modal">
+      <div class="perfil-topo">
+        <img id="perfil-avatar" class="perfil-avatar" src="https://ui-avatars.com/api/?name=Usuario&background=2563eb&color=fff" alt="Foto do perfil" />
+        <div class="perfil-identidade">
+          <h3 id="modal-perfil-titulo">Meu perfil</h3>
+          <p id="perfil-email" class="texto-suave">—</p>
+          <div class="perfil-badges">
+            <span class="badge badge-outline" id="perfil-papel">Administrador</span>
+            <span class="badge badge-outline" id="perfil-organizacao">—</span>
+          </div>
+          <p class="texto-suave perfil-membro" id="perfil-membro"></p>
+        </div>
+        <button type="button" class="btn btn-outline btn-icone perfil-fechar" id="perfil-fechar" aria-label="Fechar perfil">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="perfil-stats" aria-label="Estatísticas de vendas">
+        <div><strong id="perfil-vendas">0</strong><span>Vendas</span></div>
+        <div><strong id="perfil-total">R$ 0,00</strong><span>Total vendido</span></div>
+        <div><strong id="perfil-ticket">R$ 0,00</strong><span>Ticket médio</span></div>
+      </div>
+      <p class="texto-suave perfil-ultima" id="perfil-ultima-venda">Nenhuma venda registrada ainda.</p>
+
+      <form id="perfil-form" class="config-form">
+        <div class="form-group"><label for="perfil-nome">Nome</label>
+          <input id="perfil-nome" maxlength="80" required /></div>
+        <div class="form-group"><label for="perfil-foto">Foto do perfil</label>
+          <input id="perfil-foto" type="file" accept="image/jpeg,image/png,image/webp" />
+          <small class="texto-suave">JPG, PNG ou WebP, até 1 MB.</small></div>
+        <div class="modal-acoes">
+          <button type="submit" class="btn btn-primary">Salvar perfil</button>
+        </div>
+      </form>
+
+      <form id="perfil-senha-form" class="config-form perfil-secao">
+        <h4>Alterar senha</h4>
+        <div class="form-group"><label for="perfil-senha-atual">Senha atual</label>
+          <input id="perfil-senha-atual" type="password" autocomplete="current-password" required /></div>
+        <div class="form-group"><label for="perfil-senha-nova">Nova senha</label>
+          <input id="perfil-senha-nova" type="password" minlength="6" autocomplete="new-password" required /></div>
+        <div class="form-group"><label for="perfil-senha-confirma">Confirmar nova senha</label>
+          <input id="perfil-senha-confirma" type="password" minlength="6" autocomplete="new-password" required /></div>
+        <div class="modal-acoes">
+          <button type="submit" class="btn btn-outline">Alterar senha</button>
+        </div>
+      </form>
+
+      <div class="perfil-perigo perfil-secao">
+        <h4>Excluir conta</h4>
+        <p class="texto-suave">Esta ação é permanente. Suas vendas continuam no relatório, mas seu acesso será removido.</p>
+        <form id="perfil-excluir-form" class="config-form">
+          <div class="form-group"><label for="perfil-excluir-senha">Senha atual</label>
+            <input id="perfil-excluir-senha" type="password" autocomplete="current-password" required /></div>
+          <div class="form-group"><label for="perfil-excluir-confirmacao">Digite EXCLUIR para confirmar</label>
+            <input id="perfil-excluir-confirmacao" type="text" autocomplete="off" required placeholder="EXCLUIR" /></div>
+          <div class="modal-acoes">
+            <button type="submit" class="btn btn-danger">Excluir minha conta</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 

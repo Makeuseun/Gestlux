@@ -45,13 +45,15 @@
         tipo: 'venda',
         quantidade: v[1],
         valor: produto.preco * v[1],
+        vendedor_id: 'local-user',
+        vendedor_nome: 'Usuário Demo',
         criado_em: agora(v[2])
       };
     });
 
     return {
       organizacao: { id: 'local-org', nome: 'Loja Central (exemplo)', segmento: 'varejo', notificacoes: true, respostas: {}, modulos: ['7', '8'] },
-      usuarios: [{ id: 'local-user', nome: 'Usuário Demo', email: 'demo@gestlux.com.br', papel: 'admin' }],
+      usuarios: [{ id: 'local-user', nome: 'Usuário Demo', email: 'demo@gestlux.com.br', papel: 'admin', avatar_url: null }],
       convites: [],
       produtos: produtos,
       movimentacoes: movimentacoes
@@ -85,6 +87,8 @@
       nome: (salvo && salvo.nome) || 'Usuário Demo',
       email: (salvo && salvo.email) || 'demo@gestlux.com.br',
       papel: (salvo && salvo.papel) || 'admin',
+      avatar_url: (salvo && salvo.avatar_url) || null,
+      criado_em: (salvo && salvo.criado_em) || null,
       organizacao_id: db().organizacao.id,
       organizacao: db().organizacao
     };
@@ -103,7 +107,7 @@
     return papel;
   }
 
-  // Cria o perfil/organização depois da confirmação de e-mail.
+  // Cria o perfil/organização depois do cadastro.
   // O convite e os dados do cadastro ficam no metadata do usuário.
   async function garantirPerfil() {
     if (modo !== 'remoto') return null;
@@ -192,8 +196,7 @@
             nome: nome,
             segmento: segmento || 'varejo',
             convite: tokenConvite || null
-          },
-          emailRedirectTo: new URL('login.html?confirmado=1', window.location.href).toString()
+          }
         }
       });
       if (error) throw error;
@@ -222,40 +225,214 @@
 
     const convite = tokenConvite ? localConviteValido(tokenConvite) : null;
     const papel = convite ? convite.papel : 'admin';
+    const novoId = uid();
     localStorage.setItem('gestlux_token', 'demo-token-' + Date.now());
     localStorage.setItem('gestlux_user', JSON.stringify({
-      id: uid(), nome: nome, email: email, segmento: segmento || 'varejo', papel: papel
+      id: novoId, nome: nome, email: email, segmento: segmento || 'varejo', papel: papel
     }));
     const atual = db();
     if (!convite) atual.organizacao.segmento = segmento;
-    atual.usuarios.push({ id: uid(), nome: nome, email: email, papel: papel });
+    atual.usuarios.push({ id: novoId, nome: nome, email: email, papel: papel });
     if (convite) convite.status = 'aceito';
     salvarDb();
     return usuarioLocal();
   }
 
-  async function recuperarSenha(email) {
-    const emailLimpo = String(email || '').trim().toLowerCase();
-    if (!emailLimpo) throw new Error('Informe um e-mail válido.');
-    if (modo !== 'remoto') {
-      throw new Error('O envio de e-mail exige o Supabase conectado.');
+  function validarAvatar(arquivo) {
+    if (!arquivo) throw new Error('Selecione uma imagem.');
+    const tipos = ['image/jpeg', 'image/png', 'image/webp'];
+    if (tipos.indexOf(arquivo.type) === -1) {
+      throw new Error('Use uma imagem JPG, PNG ou WebP.');
     }
-
-    const { error } = await cliente.auth.resetPasswordForEmail(emailLimpo, {
-      redirectTo: new URL('redefinir-senha.html', window.location.href).toString()
-    });
-    if (error) throw error;
+    if (arquivo.size > 1024 * 1024) {
+      throw new Error('A foto deve ter no máximo 1 MB.');
+    }
+    return arquivo;
   }
 
-  async function definirNovaSenha(senha) {
-    const nova = String(senha || '');
-    if (nova.length < 6) throw new Error('A senha deve ter pelo menos 6 caracteres.');
-    if (modo !== 'remoto') {
-      throw new Error('A redefinição de senha exige o Supabase conectado.');
+  function lerArquivoComoDataUrl(arquivo) {
+    return new Promise(function (resolve, reject) {
+      const leitor = new FileReader();
+      leitor.onload = function () { resolve(String(leitor.result || '')); };
+      leitor.onerror = function () { reject(new Error('Não foi possível ler a imagem.')); };
+      leitor.readAsDataURL(arquivo);
+    });
+  }
+
+  async function enviarAvatar(arquivo) {
+    const imagem = validarAvatar(arquivo);
+    const eu = await usuario();
+    if (!eu) throw new Error('Usuário não encontrado.');
+
+    if (modo === 'remoto') {
+      const caminho = eu.id + '/avatar';
+      const { error } = await cliente.storage.from('avatares').upload(caminho, imagem, {
+        upsert: true,
+        contentType: imagem.type,
+        cacheControl: '3600'
+      });
+      if (error) throw error;
+      const publico = cliente.storage.from('avatares').getPublicUrl(caminho);
+      return publico.data.publicUrl + '?v=' + Date.now();
     }
+
+    // No modo local, a foto fica como data URL no localStorage.
+    return await lerArquivoComoDataUrl(imagem);
+  }
+
+  async function atualizarMeuPerfil(nome, avatarUrl) {
+    const nomeLimpo = String(nome || '').trim();
+    if (nomeLimpo.length < 2) throw new Error('Informe um nome com pelo menos 2 caracteres.');
+    if (nomeLimpo.length > 80) throw new Error('O nome deve ter no máximo 80 caracteres.');
+    const avatar = avatarUrl === undefined ? null : avatarUrl;
+
+    if (modo === 'remoto') {
+      const { error } = await cliente.rpc('atualizar_meu_perfil', {
+        p_nome: nomeLimpo,
+        p_avatar_url: avatar
+      });
+      if (error) throw error;
+      return;
+    }
+
+    const eu = await usuario();
+    if (!eu) throw new Error('Usuário não encontrado.');
+    const atual = db();
+    const pessoa = (atual.usuarios || []).find(function (u) { return u.id === eu.id; });
+    if (pessoa) {
+      pessoa.nome = nomeLimpo;
+      if (avatar !== null) pessoa.avatar_url = avatar;
+      salvarDb();
+    }
+    const salvo = {
+      id: eu.id,
+      nome: nomeLimpo,
+      email: eu.email,
+      papel: eu.papel,
+      avatar_url: avatar !== null ? avatar : eu.avatar_url,
+      criado_em: eu.criado_em
+    };
+    localStorage.setItem('gestlux_user', JSON.stringify(salvo));
+  }
+
+  async function estatisticasPerfil() {
+    if (modo === 'remoto') {
+      const { data, error } = await cliente.rpc('estatisticas_perfil');
+      if (error) throw error;
+      const d = data || {};
+      return {
+        vendas: Number(d.vendas) || 0,
+        itens: Number(d.itens) || 0,
+        total: Number(d.total) || 0,
+        ultima_venda: d.ultima_venda || null
+      };
+    }
+
+    const eu = await usuario();
+    const vendas = (db().movimentacoes || []).filter(function (m) {
+      return m.tipo === 'venda' && eu && m.vendedor_id === eu.id;
+    });
+    return {
+      vendas: vendas.length,
+      itens: vendas.reduce(function (soma, m) { return soma + (Number(m.quantidade) || 0); }, 0),
+      total: vendas.reduce(function (soma, m) { return soma + (Number(m.valor) || 0); }, 0),
+      ultima_venda: vendas.length
+        ? vendas.map(function (m) { return m.criado_em; }).sort().pop()
+        : null
+    };
+  }
+
+  async function alterarSenha(senhaAtual, novaSenha) {
+    const nova = String(novaSenha || '');
+    if (nova.length < 6) throw new Error('A nova senha deve ter pelo menos 6 caracteres.');
+    if (modo !== 'remoto') {
+      throw new Error('A troca de senha exige o Supabase conectado. No modo local, qualquer senha é aceita.');
+    }
+
+    const eu = await usuario();
+    if (!eu) throw new Error('Usuário não encontrado.');
+    const login = await cliente.auth.signInWithPassword({
+      email: eu.email,
+      password: String(senhaAtual || '')
+    });
+    if (login.error) throw new Error('Senha atual incorreta.');
 
     const { error } = await cliente.auth.updateUser({ password: nova });
     if (error) throw error;
+  }
+
+  async function excluirMinhaConta(senha) {
+    const eu = await usuario();
+    if (!eu) throw new Error('Usuário não encontrado.');
+    if (String(eu.email || '').toLowerCase() === 'demo@gestlux.com.br') {
+      throw new Error('A conta de demonstração não pode ser excluída.');
+    }
+
+    if (modo === 'remoto') {
+      const login = await cliente.auth.signInWithPassword({
+        email: eu.email,
+        password: String(senha || '')
+      });
+      if (login.error) throw new Error('Senha incorreta.');
+      const { error } = await cliente.rpc('excluir_minha_conta');
+      if (error) throw error;
+      try {
+        await cliente.auth.signOut();
+      } catch (e) {
+        // A conta já foi removida; uma falha ao encerrar a sessão local
+        // não deve desfazer a exclusão.
+      }
+      return;
+    }
+
+    const atual = db();
+    const restantes = (atual.usuarios || []).filter(function (u) { return u.id !== eu.id; });
+    const aindaTemAdmin = restantes.some(function (u) { return u.papel === 'admin'; });
+    if (restantes.length && eu.papel === 'admin' && !aindaTemAdmin) {
+      throw new Error('Promova outro administrador antes de excluir sua conta.');
+    }
+
+    atual.usuarios = restantes;
+    if (!atual.usuarios.length) {
+      dbLocal = null;
+      localStorage.removeItem(CHAVE_DB);
+      localStorage.removeItem('gestlux_config');
+    } else {
+      salvarDb();
+    }
+    ['gestlux_token', 'gestlux_user'].forEach(function (chave) {
+      localStorage.removeItem(chave);
+      sessionStorage.removeItem(chave);
+    });
+  }
+
+  async function excluirUsuario(usuarioId) {
+    await exigirPapel(['admin'], 'Somente administradores podem excluir pessoas.');
+    const eu = await usuario();
+    if (eu && eu.id === usuarioId) {
+      throw new Error('Use a opção de excluir a própria conta no perfil.');
+    }
+
+    if (modo === 'remoto') {
+      const { error } = await cliente.rpc('excluir_usuario', { p_usuario_id: usuarioId });
+      if (error) throw error;
+      return;
+    }
+
+    const atual = db();
+    const alvo = (atual.usuarios || []).find(function (u) { return u.id === usuarioId; });
+    if (!alvo) throw new Error('Pessoa não encontrada.');
+    if (String(alvo.email || '').toLowerCase() === 'demo@gestlux.com.br') {
+      throw new Error('A conta de demonstração não pode ser excluída.');
+    }
+    if (alvo.papel === 'admin') {
+      const admins = atual.usuarios.filter(function (u) { return u.papel === 'admin'; });
+      if (admins.length <= 1) {
+        throw new Error('A organização precisa de pelo menos um administrador.');
+      }
+    }
+    atual.usuarios = atual.usuarios.filter(function (u) { return u.id !== usuarioId; });
+    salvarDb();
   }
 
   function localConviteValido(token) {
@@ -304,11 +481,21 @@
       const user = resultado.data && resultado.data.user;
       if (!user) return null;
 
-      const perfil = await cliente
+      let perfil = await cliente
         .from('perfis')
-        .select('nome, email, papel, organizacao_id')
+        .select('nome, email, papel, organizacao_id, avatar_url, criado_em')
         .eq('id', user.id)
         .maybeSingle();
+
+      // Compatibilidade durante a migração: se a coluna avatar_url ainda
+      // não existir, busca o perfil básico para não bloquear o acesso.
+      if (perfil.error) {
+        perfil = await cliente
+          .from('perfis')
+          .select('nome, email, papel, organizacao_id')
+          .eq('id', user.id)
+          .maybeSingle();
+      }
 
       let org = null;
       if (perfil.data && perfil.data.organizacao_id) {
@@ -325,6 +512,8 @@
         nome: (perfil.data && perfil.data.nome) || user.email.split('@')[0],
         email: user.email,
         papel: (perfil.data && perfil.data.papel) || 'operador',
+        avatar_url: (perfil.data && perfil.data.avatar_url) || null,
+        criado_em: (perfil.data && perfil.data.criado_em) || user.created_at || null,
         organizacao_id: perfil.data && perfil.data.organizacao_id,
         organizacao: org || { nome: 'Minha organização', segmento: 'varejo', notificacoes: true, respostas: {}, modulos: ['7', '8'] }
       };
@@ -659,11 +848,16 @@
     await exigirPapel(['admin', 'gerente'], 'Somente administradores e gerentes podem ver pessoas.');
     if (modo === 'remoto') {
       const user = await usuario();
-      const { data, error } = await cliente.from('perfis')
-        .select('id, nome, email, papel, criado_em')
+      let consulta = await cliente.from('perfis')
+        .select('id, nome, email, papel, avatar_url, criado_em')
         .eq('organizacao_id', user.organizacao_id);
-      if (error) throw error;
-      return data || [];
+      if (consulta.error) {
+        consulta = await cliente.from('perfis')
+          .select('id, nome, email, papel, criado_em')
+          .eq('organizacao_id', user.organizacao_id);
+      }
+      if (consulta.error) throw consulta.error;
+      return consulta.data || [];
     }
     return db().usuarios.slice();
   }
@@ -823,8 +1017,12 @@
     login: login,
     cadastro: cadastro,
     garantirPerfil: garantirPerfil,
-    recuperarSenha: recuperarSenha,
-    definirNovaSenha: definirNovaSenha,
+    atualizarMeuPerfil: atualizarMeuPerfil,
+    enviarAvatar: enviarAvatar,
+    estatisticasPerfil: estatisticasPerfil,
+    alterarSenha: alterarSenha,
+    excluirMinhaConta: excluirMinhaConta,
+    excluirUsuario: excluirUsuario,
     logout: logout,
     usuario: usuario,
     carregarDados: carregarDados,

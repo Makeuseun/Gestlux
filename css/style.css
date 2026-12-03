@@ -998,9 +998,41 @@ img {
 .sidebar-brand {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.75rem;
   padding: 1.25rem;
   border-bottom: 1px solid var(--borda);
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.perfil-gatilho {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: var(--transicao);
+  flex-shrink: 0;
+}
+
+.perfil-gatilho:hover,
+.perfil-gatilho:focus-visible {
+  border-color: var(--cor-primaria);
+  outline: none;
+}
+
+.perfil-gatilho .user-avatar {
+  width: 40px;
+  height: 40px;
 }
 
 .brand-name {
@@ -1069,6 +1101,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  width: 100%;
 }
 
 .header-title h1 {
@@ -1085,6 +1118,11 @@ img {
   display: flex;
   align-items: center;
   gap: 1rem;
+  margin-left: auto;
+}
+
+.header-actions .btn-icone {
+  text-decoration: none;
 }
 
 .user-profile {
@@ -1297,6 +1335,12 @@ img {
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
+  }
+  .perfil-stats {
+    grid-template-columns: 1fr;
+  }
+  .perfil-topo {
+    flex-wrap: wrap;
   }
 }
 
@@ -1817,6 +1861,7 @@ img {
 
 @media (max-width: 480px) {
   .header-actions {
+    width: 100%;
     flex-wrap: wrap;
     justify-content: flex-end;
   }
@@ -2005,6 +2050,121 @@ img {
   margin: 0 0 0.6rem;
   font-size: 0.85rem;
   color: var(--texto-suave);
+}
+
+/* Perfil do usuário */
+.perfil-modal {
+  max-width: 520px;
+}
+
+.perfil-topo {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.perfil-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--fundo-suave);
+  flex-shrink: 0;
+}
+
+.perfil-identidade {
+  flex: 1;
+  min-width: 0;
+}
+
+.perfil-identidade h3 {
+  margin: 0 0 0.2rem;
+}
+
+.perfil-identidade p {
+  margin: 0 0 0.35rem;
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.perfil-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.perfil-membro {
+  margin: 0.35rem 0 0 !important;
+  font-size: 0.72rem !important;
+}
+
+.perfil-fechar {
+  flex-shrink: 0;
+}
+
+.perfil-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 1rem 0 0.4rem;
+}
+
+.perfil-stats div {
+  padding: 0.65rem 0.5rem;
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  background: var(--fundo-suave);
+  text-align: center;
+}
+
+.perfil-stats strong {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--texto);
+}
+
+.perfil-stats span {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.perfil-ultima {
+  margin: 0 0 0.75rem;
+  font-size: 0.78rem;
+}
+
+.perfil-secao {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--borda);
+}
+
+.perfil-secao h4 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--texto);
+}
+
+.perfil-secao small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+}
+
+.perfil-perigo {
+  border-top-color: rgba(220, 38, 38, 0.35);
+}
+
+.perfil-perigo h4 {
+  color: var(--cor-erro);
+}
+
+.perfil-perigo .btn-danger {
+  width: 100%;
 }
 
 .historico-lista {
@@ -2340,13 +2500,6 @@ img {
   flex: 1;
   min-width: 0;
   font-size: 0.75rem;
-}
-
-.convite-acoes {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-wrap: wrap;
 }
 
 .btn-ghost {

@@ -104,6 +104,9 @@
       const porModulo = view === 'inventory' || view === 'reports' ? usaVarejo : true;
       li.hidden = !porPapel || !porModulo;
     });
+
+    const headerSettings = document.getElementById('header-settings');
+    if (headerSettings) headerSettings.hidden = !podeAcessar('settings');
   }
 
   function dataCurta(iso) {
@@ -174,6 +177,26 @@
     badge.title = B.remoto ? 'Postgres + Auth + RLS' : 'localStorage';
   }
 
+  function avatarPadrao(nome) {
+    const primeiroNome = encodeURIComponent(String(nome || 'Usuario').trim().split(/\s+/)[0] || 'Usuario');
+    return 'https://ui-avatars.com/api/?name=' + primeiroNome + '&background=2563eb&color=fff';
+  }
+
+  function atualizarPerfilUI() {
+    const nome = (usuarioAtual && usuarioAtual.nome) || 'Usuário Demo';
+    const papel = nomePapel(papelAtual());
+    const avatarUrl = (usuarioAtual && usuarioAtual.avatar_url) || avatarPadrao(nome);
+
+    const avatar = document.getElementById('user-avatar');
+    if (avatar) {
+      avatar.src = avatarUrl;
+      avatar.alt = 'Avatar de ' + nome;
+    }
+
+    const gatilho = document.getElementById('perfil-gatilho');
+    if (gatilho) gatilho.title = nome + ' · ' + papel;
+  }
+
   function atualizarCabecalho() {
     const cfg = views[viewAtual] || views.home;
     const org = (usuarioAtual && usuarioAtual.organizacao) || {};
@@ -195,8 +218,7 @@
     const subtitulo = document.getElementById('view-subtitle');
     if (titulo) titulo.textContent = cfg.title;
     if (subtitulo) subtitulo.textContent = subtituloTexto;
-    const papel = document.getElementById('user-papel');
-    if (papel) papel.textContent = nomePapel(papelAtual());
+    atualizarPerfilUI();
     atualizarModoBadge();
   }
 
@@ -1105,20 +1127,6 @@
     return url.toString();
   }
 
-  // O envio automático exigiria backend com service_role. No front,
-  // abrimos o app de e-mail da pessoa com a mensagem já pronta.
-  function linkEmailConvite(email, nome, link) {
-    const saudacao = nome ? 'Olá, ' + nome + '!' : 'Olá!';
-    const assunto = 'Convite para acessar o Gestlux';
-    const corpo = saudacao + '\n\n' +
-      'Você foi convidado(a) a participar do Gestlux, o sistema de gestão da sua organização.\n\n' +
-      'Crie seu acesso por este link:\n' + link + '\n\n' +
-      'Se o link expirar, peça um novo convite ao administrador.';
-    return 'mailto:' + encodeURIComponent(email) +
-      '?subject=' + encodeURIComponent(assunto) +
-      '&body=' + encodeURIComponent(corpo);
-  }
-
   async function copiarTexto(texto) {
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -1177,14 +1185,21 @@
             }).join('') +
             '</select>'
           : '<span class="papel-fixo">' + esc(nomePapel(p.papel)) + '</span>';
+        const podeExcluir = souAdmin && p.id !== meuId &&
+          String(p.email || '').toLowerCase() !== 'demo@gestlux.com.br';
+        const acao = podeExcluir
+          ? '<button type="button" class="btn btn-ghost btn-sm" data-excluir-usuario="' + esc(p.id) +
+            '" data-nome="' + esc(p.nome || p.email || 'esta pessoa') + '">' + esc('Excluir') + '</button>'
+          : '<span class="texto-suave">—</span>';
         return '<tr>' +
           '<td>' + esc(p.nome || '—') + (p.id === meuId ? ' <span class="status status-info">você</span>' : '') + '</td>' +
           '<td>' + esc(p.email || '—') + '</td>' +
           '<td>' + seletor + '</td>' +
           '<td><span class="status status-success">' + esc('Ativo') + '</span></td>' +
+          '<td>' + acao + '</td>' +
           '</tr>';
       }).join('')
-      : '<tr><td colspan="4" class="tabela-vazia">' + esc('Nenhuma pessoa cadastrada ainda.') + '</td></tr>';
+      : '<tr><td colspan="5" class="tabela-vazia">' + esc('Nenhuma pessoa cadastrada ainda.') + '</td></tr>';
 
     const pendentes = convites.filter(function (c) { return c.status === 'pendente'; });
     const corpoConvites = pendentes.length
@@ -1198,10 +1213,7 @@
           '<input type="text" readonly value="' + esc(link) + '" aria-label="Link do convite" />' +
           '<button type="button" class="btn btn-outline btn-sm" data-copiar="' + esc(link) + '">' + esc('Copiar') + '</button>' +
           '</div></td>' +
-          '<td><div class="convite-acoes">' +
-          '<button type="button" class="btn btn-primary btn-sm" data-enviar="' + esc(c.token) + '" data-email="' + esc(c.email) + '" data-nome="' + esc(c.nome || '') + '">' + esc('Enviar') + '</button>' +
-          '<button type="button" class="btn btn-ghost btn-sm" data-cancelar="' + esc(c.token) + '">' + esc('Cancelar') + '</button>' +
-          '</div></td>' +
+          '<td><button type="button" class="btn btn-ghost btn-sm" data-cancelar="' + esc(c.token) + '">' + esc('Cancelar') + '</button></td>' +
           '</tr>';
       }).join('')
       : '<tr><td colspan="5" class="tabela-vazia">' + esc('Nenhum convite pendente.') + '</td></tr>';
@@ -1216,12 +1228,13 @@
       '<th>' + esc('E-mail') + '</th>' +
       '<th>' + esc('Papel') + '</th>' +
       '<th>' + esc('Status') + '</th>' +
+      '<th>' + esc('Ação') + '</th>' +
       '</tr></thead><tbody>' + corpo + '</tbody></table>' +
       '</div></section>' +
       '<section class="card">' +
       '<div class="card-header"><h3>' + esc('Convidar por link') + '</h3></div>' +
       '<div class="card-body">' +
-      '<p class="texto-suave">' + esc('Gere um link e envie para a pessoa. O botão "Enviar" abre seu app de e-mail com a mensagem pronta; o Gestlux não envia e-mail automaticamente.') + '</p>' +
+      '<p class="texto-suave">' + esc('Gere um link, copie e envie para a pessoa. O Gestlux não envia e-mail automaticamente.') + '</p>' +
       '<form id="form-convite" class="form-convite">' +
       '<label>' + esc('Nome') + ' <input type="text" id="convite-nome" placeholder="Nome da pessoa" autocomplete="off" /></label>' +
       '<label>' + esc('E-mail') + ' <input type="email" id="convite-email" placeholder="pessoa@empresa.com.br" required /></label>' +
@@ -1287,15 +1300,6 @@
       });
     });
 
-    painel.querySelectorAll('[data-enviar]').forEach(function (botao) {
-      botao.addEventListener('click', function () {
-        const link = linkConvite(botao.getAttribute('data-enviar'));
-        const email = botao.getAttribute('data-email') || '';
-        const nome = botao.getAttribute('data-nome') || '';
-        window.location.href = linkEmailConvite(email, nome, link);
-      });
-    });
-
     painel.querySelectorAll('[data-cancelar]').forEach(function (botao) {
       botao.addEventListener('click', async function () {
         botao.disabled = true;
@@ -1324,6 +1328,209 @@
         }
       });
     });
+
+    painel.querySelectorAll('[data-excluir-usuario]').forEach(function (botao) {
+      botao.addEventListener('click', async function () {
+        const nome = botao.getAttribute('data-nome') || 'esta pessoa';
+        if (!window.confirm('Excluir ' + nome + '? O acesso será removido e as vendas continuam no relatório.')) {
+          return;
+        }
+        botao.disabled = true;
+        try {
+          await B.excluirUsuario(botao.getAttribute('data-excluir-usuario'));
+          toast('Pessoa excluída.', 'sucesso');
+          await renderUsuarios(painel);
+        } catch (erro) {
+          toast((erro && erro.message) || 'Não foi possível excluir a pessoa.', 'erro');
+          botao.disabled = false;
+        }
+      });
+    });
+  }
+
+  function preencherModalPerfil() {
+    const u = usuarioAtual || {};
+    const nome = u.nome || 'Usuário';
+    const email = u.email || '—';
+    const org = u.organizacao || {};
+    const papel = nomePapel(u.papel || 'operador');
+    const avatarUrl = u.avatar_url || avatarPadrao(nome);
+
+    const avatar = document.getElementById('perfil-avatar');
+    if (avatar) {
+      avatar.src = avatarUrl;
+      avatar.alt = 'Foto de ' + nome;
+    }
+    const nomeInput = document.getElementById('perfil-nome');
+    if (nomeInput) nomeInput.value = nome;
+    const emailEl = document.getElementById('perfil-email');
+    if (emailEl) emailEl.textContent = email;
+    const papelEl = document.getElementById('perfil-papel');
+    if (papelEl) papelEl.textContent = papel;
+    const orgEl = document.getElementById('perfil-organizacao');
+    if (orgEl) orgEl.textContent = org.nome || 'Minha organização';
+    const membroEl = document.getElementById('perfil-membro');
+    if (membroEl) {
+      membroEl.textContent = u.criado_em ? 'Membro desde ' + dataCurta(u.criado_em) : '';
+    }
+
+    const foto = document.getElementById('perfil-foto');
+    if (foto) foto.value = '';
+    ['perfil-senha-form', 'perfil-excluir-form'].forEach(function (id) {
+      const form = document.getElementById(id);
+      if (form) form.reset();
+    });
+
+    carregarEstatisticasPerfil();
+  }
+
+  async function carregarEstatisticasPerfil() {
+    const vendasEl = document.getElementById('perfil-vendas');
+    const totalEl = document.getElementById('perfil-total');
+    const ticketEl = document.getElementById('perfil-ticket');
+    const ultimaEl = document.getElementById('perfil-ultima-venda');
+    if (!vendasEl || !B) return;
+
+    try {
+      const stats = await B.estatisticasPerfil();
+      const ticket = stats.vendas ? stats.total / stats.vendas : 0;
+      vendasEl.textContent = String(stats.vendas);
+      totalEl.textContent = dinheiro(stats.total);
+      ticketEl.textContent = dinheiro(ticket);
+      if (ultimaEl) {
+        ultimaEl.textContent = stats.ultima_venda
+          ? 'Última venda em ' + dataHora(stats.ultima_venda)
+          : 'Nenhuma venda registrada ainda.';
+      }
+    } catch (e) {
+      if (ultimaEl) ultimaEl.textContent = 'Não foi possível carregar as estatísticas.';
+    }
+  }
+
+  function abrirModalPerfil() {
+    const modal = document.getElementById('modal-perfil');
+    if (!modal) return;
+    preencherModalPerfil();
+    modal.hidden = false;
+    const nome = document.getElementById('perfil-nome');
+    if (nome) nome.focus();
+  }
+
+  function fecharModalPerfil() {
+    const modal = document.getElementById('modal-perfil');
+    if (modal) modal.hidden = true;
+  }
+
+  function registrarEventosPerfil() {
+    const gatilho = document.getElementById('perfil-gatilho');
+    if (gatilho) gatilho.addEventListener('click', abrirModalPerfil);
+
+    const fechar = document.getElementById('perfil-fechar');
+    if (fechar) fechar.addEventListener('click', fecharModalPerfil);
+
+    const modal = document.getElementById('modal-perfil');
+    if (modal) {
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) fecharModalPerfil();
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && modal && !modal.hidden) fecharModalPerfil();
+    });
+
+    const form = document.getElementById('perfil-form');
+    if (form) {
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        const btn = form.querySelector('button[type="submit"]');
+        const texto = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Salvando...';
+        try {
+          let avatarUrl = (usuarioAtual && usuarioAtual.avatar_url) || null;
+          const arquivo = document.getElementById('perfil-foto').files[0];
+          if (arquivo) avatarUrl = await B.enviarAvatar(arquivo);
+          await B.atualizarMeuPerfil(document.getElementById('perfil-nome').value, avatarUrl);
+          usuarioAtual = await B.usuario();
+          atualizarPerfilUI();
+          preencherModalPerfil();
+          toast('Perfil atualizado.', 'sucesso');
+        } catch (erro) {
+          toast((erro && erro.message) || 'Não foi possível salvar o perfil.', 'erro');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = texto;
+        }
+      });
+    }
+
+    const formSenha = document.getElementById('perfil-senha-form');
+    if (formSenha) {
+      formSenha.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!formSenha.checkValidity()) {
+          formSenha.reportValidity();
+          return;
+        }
+        const atual = document.getElementById('perfil-senha-atual').value;
+        const nova = document.getElementById('perfil-senha-nova').value;
+        const confirma = document.getElementById('perfil-senha-confirma').value;
+        if (nova !== confirma) {
+          toast('As senhas novas não conferem.', 'erro');
+          return;
+        }
+        const btn = formSenha.querySelector('button[type="submit"]');
+        const texto = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Alterando...';
+        try {
+          await B.alterarSenha(atual, nova);
+          formSenha.reset();
+          toast('Senha alterada.', 'sucesso');
+        } catch (erro) {
+          toast((erro && erro.message) || 'Não foi possível alterar a senha.', 'erro');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = texto;
+        }
+      });
+    }
+
+    const formExcluir = document.getElementById('perfil-excluir-form');
+    if (formExcluir) {
+      formExcluir.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!formExcluir.checkValidity()) {
+          formExcluir.reportValidity();
+          return;
+        }
+        const confirmacao = document.getElementById('perfil-excluir-confirmacao').value.trim().toUpperCase();
+        if (confirmacao !== 'EXCLUIR') {
+          toast('Digite EXCLUIR para confirmar.', 'erro');
+          return;
+        }
+        if (!window.confirm('Excluir sua conta definitivamente? Esta ação não pode ser desfeita.')) {
+          return;
+        }
+        const btn = formExcluir.querySelector('button[type="submit"]');
+        const texto = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Excluindo...';
+        try {
+          await B.excluirMinhaConta(document.getElementById('perfil-excluir-senha').value);
+          window.location.href = 'login.html?excluido=1';
+        } catch (erro) {
+          toast((erro && erro.message) || 'Não foi possível excluir a conta.', 'erro');
+          btn.disabled = false;
+          btn.textContent = texto;
+        }
+      });
+    }
   }
 
   async function renderConfiguracoes(painel) {
@@ -1516,6 +1723,7 @@
 
     registrarEventosModal();
     registrarEventosEntrada();
+    registrarEventosPerfil();
   }
 
   async function init() {
