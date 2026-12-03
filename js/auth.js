@@ -27,12 +27,8 @@
     if (!el || !B) return;
 
     const params = new URLSearchParams(window.location.search);
-    if (params.get('confirmar')) {
-      el.textContent = 'Enviamos um link de confirmação. Abra o e-mail para ativar sua conta.';
-      return;
-    }
-    if (params.get('confirmado')) {
-      el.textContent = 'E-mail confirmado. Ativando seu acesso...';
+    if (params.get('excluido')) {
+      el.textContent = 'Sua conta foi excluída. Você pode criar uma nova conta quando quiser.';
       return;
     }
 
@@ -107,8 +103,12 @@
 
     const avatar = document.getElementById('user-avatar');
     if (avatar) {
-      const primeiroNome = encodeURIComponent(nome.trim().split(/\s+/)[0] || 'Usuario');
-      avatar.src = 'https://ui-avatars.com/api/?name=' + primeiroNome + '&background=2563eb&color=fff';
+      if (usuario && usuario.avatar_url) {
+        avatar.src = usuario.avatar_url;
+      } else {
+        const primeiroNome = encodeURIComponent(nome.trim().split(/\s+/)[0] || 'Usuario');
+        avatar.src = 'https://ui-avatars.com/api/?name=' + primeiroNome + '&background=2563eb&color=fff';
+      }
       avatar.alt = 'Avatar de ' + nome;
     }
 
@@ -183,8 +183,8 @@
           conviteToken || null
         );
         if (resultado && resultado.pendenteConfirmacao) {
-          toast('Conta criada. Confirme seu e-mail para ativar o acesso.', 'sucesso');
-          window.location.href = 'login.html?confirmar=1';
+          toast('Conta criada, mas a confirmação por e-mail está desativada neste projeto. Peça ao administrador para liberar o acesso.', 'erro');
+          window.location.href = 'login.html';
           return;
         }
         window.location.href = conviteDados ? 'dashboard.html' : 'onboarding.html';

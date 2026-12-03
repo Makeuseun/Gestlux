@@ -24,6 +24,7 @@ create table if not exists public.perfis (
   nome text not null,
   email text not null,
   papel text not null default 'admin' check (papel in ('admin', 'gerente', 'operador')),
+  avatar_url text,
   criado_em timestamptz not null default now()
 );
 
@@ -90,6 +91,9 @@ grant select, insert, update on public.convites to authenticated;
 -- -----------------------------------------------------
 alter table public.organizacoes add column if not exists respostas jsonb not null default '{}'::jsonb;
 alter table public.organizacoes add column if not exists modulos text[] not null default '{}';
+
+-- Avatar do perfil: upload no bucket público "avatares".
+alter table public.perfis add column if not exists avatar_url text;
 
 -- Organizações criadas antes do onboarding recebem os módulos do segmento,
 -- sem apagar escolhas já salvas.
@@ -617,6 +621,230 @@ $$;
 
 revoke all on function public.registrar_entrada(uuid, integer, text, text, text, date) from public;
 grant execute on function public.registrar_entrada(uuid, integer, text, text, text, date) to authenticated;
+
+-- -----------------------------------------------------
+-- Perfil: nome, avatar, estatísticas e exclusão de conta.
+-- A exclusão roda no servidor (SECURITY DEFINER), sem service_role
+-- no navegador. O histórico de vendas é preservado pelo FK
+-- movimentacoes.vendedor_id on delete set null.
+-- -----------------------------------------------------
+create or replace function public.atualizar_meu_perfil(
+  p_nome text,
+  p_avatar_url text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_nome text;
+begin
+  if auth.uid() is null then
+    raise exception 'Usuário não autenticado.';
+  end if;
+
+  v_nome := trim(coalesce(p_nome, ''));
+  if length(v_nome) < 2 then
+    raise exception 'Informe um nome com pelo menos 2 caracteres.';
+  end if;
+  if length(v_nome) > 80 then
+    raise exception 'O nome deve ter no máximo 80 caracteres.';
+  end if;
+
+  update public.perfis
+  set nome = v_nome,
+      avatar_url = case
+        when p_avatar_url is null then avatar_url
+        else nullif(trim(p_avatar_url), '')
+      end
+  where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.atualizar_meu_perfil(text, text) from public;
+grant execute on function public.atualizar_meu_perfil(text, text) to authenticated;
+
+create or replace function public.estatisticas_perfil()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public, auth
+as $$
+  select jsonb_build_object(
+    'vendas', count(*),
+    'itens', coalesce(sum(quantidade), 0),
+    'total', coalesce(sum(valor), 0),
+    'ultima_venda', max(criado_em)
+  )
+  from public.movimentacoes
+  where vendedor_id = auth.uid()
+    and tipo = 'venda';
+$$;
+
+revoke all on function public.estatisticas_perfil() from public;
+grant execute on function public.estatisticas_perfil() to authenticated;
+
+create or replace function public.excluir_minha_conta()
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_uid uuid;
+  v_email text;
+  v_org uuid;
+  v_papel text;
+  v_membros integer;
+  v_admins integer;
+begin
+  v_uid := auth.uid();
+  if v_uid is null then
+    raise exception 'Usuário não autenticado.';
+  end if;
+
+  select email into v_email from auth.users where id = v_uid;
+  if lower(coalesce(v_email, '')) = 'demo@gestlux.com.br' then
+    raise exception 'A conta de demonstração não pode ser excluída.';
+  end if;
+
+  select organizacao_id, papel into v_org, v_papel
+  from public.perfis
+  where id = v_uid;
+
+  if v_org is not null then
+    select count(*) into v_membros
+    from public.perfis
+    where organizacao_id = v_org;
+
+    select count(*) into v_admins
+    from public.perfis
+    where organizacao_id = v_org and papel = 'admin';
+
+    if v_membros > 1 and v_papel = 'admin' and v_admins <= 1 then
+      raise exception 'Promova outro administrador antes de excluir sua conta.';
+    end if;
+
+    -- Se for o único membro, a organização também é removida.
+    if v_membros <= 1 then
+      delete from public.organizacoes where id = v_org;
+    end if;
+  end if;
+
+  delete from auth.users where id = v_uid;
+end;
+$$;
+
+revoke all on function public.excluir_minha_conta() from public;
+grant execute on function public.excluir_minha_conta() to authenticated;
+
+create or replace function public.excluir_usuario(p_usuario_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_uid uuid;
+  v_papel text;
+  v_org uuid;
+  v_alvo_org uuid;
+  v_alvo_papel text;
+  v_alvo_email text;
+  v_admins integer;
+begin
+  v_uid := auth.uid();
+  if v_uid is null then
+    raise exception 'Usuário não autenticado.';
+  end if;
+  if p_usuario_id = v_uid then
+    raise exception 'Use a opção de excluir a própria conta no perfil.';
+  end if;
+
+  select papel into v_papel from public.perfis where id = v_uid;
+  if coalesce(v_papel, '') <> 'admin' then
+    raise exception 'Somente administradores podem excluir pessoas.';
+  end if;
+
+  v_org := public.organizacao_atual();
+  select organizacao_id, papel into v_alvo_org, v_alvo_papel
+  from public.perfis
+  where id = p_usuario_id;
+
+  if v_alvo_org is null or v_alvo_org <> v_org then
+    raise exception 'Pessoa não encontrada nesta organização.';
+  end if;
+
+  select email into v_alvo_email from auth.users where id = p_usuario_id;
+  if lower(coalesce(v_alvo_email, '')) = 'demo@gestlux.com.br' then
+    raise exception 'A conta de demonstração não pode ser excluída.';
+  end if;
+
+  if v_alvo_papel = 'admin' then
+    select count(*) into v_admins
+    from public.perfis
+    where organizacao_id = v_org and papel = 'admin';
+    if v_admins <= 1 then
+      raise exception 'A organização precisa de pelo menos um administrador.';
+    end if;
+  end if;
+
+  delete from auth.users where id = p_usuario_id;
+end;
+$$;
+
+revoke all on function public.excluir_usuario(uuid) from public;
+grant execute on function public.excluir_usuario(uuid) to authenticated;
+
+-- Bucket público de avatares. O usuário só grava na própria pasta.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'avatares',
+  'avatares',
+  true,
+  1048576,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update
+set public = excluded.public,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "avatares leitura" on storage.objects;
+drop policy if exists "avatares envio" on storage.objects;
+drop policy if exists "avatares atualizacao" on storage.objects;
+drop policy if exists "avatares exclusao" on storage.objects;
+
+create policy "avatares leitura" on storage.objects
+  for select
+  using (bucket_id = 'avatares');
+
+create policy "avatares envio" on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'avatares'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+create policy "avatares atualizacao" on storage.objects
+  for update to authenticated
+  using (
+    bucket_id = 'avatares'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  )
+  with check (
+    bucket_id = 'avatares'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+create policy "avatares exclusao" on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'avatares'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
 
 -- -----------------------------------------------------
 -- Row Level Security

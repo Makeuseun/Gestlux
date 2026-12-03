@@ -60,14 +60,11 @@ for (const nome of [
   'cadastro.html',
   'onboarding.html',
   'dashboard.html',
-  'recuperar-senha.html',
-  'redefinir-senha.html',
   'css/style.css',
   'favicon.svg',
   'js/config.js',
   'js/backend.js',
   'js/onboarding.js',
-  'js/senha.js',
   'supabase/schema.sql',
   'supabase/seed.sql'
 ]) {
@@ -267,27 +264,52 @@ if (!/li\.hidden = !porPapel \|\| !porModulo/.test(dashboard)) {
 if (!/if \(!podeAcessar\(nome\)\)/.test(dashboard)) {
   falhar('navegação direta por hash não foi bloqueada');
 }
-if (!dashboardHtml.includes('user-papel') || !dashboard.includes('nomePapel(papelAtual())')) {
-  falhar('papel do usuário não aparece no cabeçalho');
+if (!dashboardHtml.includes('perfil-gatilho') || !dashboard.includes('atualizarPerfilUI')) {
+  falhar('perfil do usuário não aparece ao lado da logo');
 }
 
-// 12. E-mail: recuperação de senha, confirmação de cadastro e convite
-const senha = fs.readFileSync(path.join(raiz, 'js', 'senha.js'), 'utf8');
+// 12. Perfil, avatar e exclusão de conta (sem SMTP e sem service_role no front)
 const loginHtml = fs.readFileSync(path.join(raiz, 'login.html'), 'utf8');
-for (const trecho of ['resetPasswordForEmail', 'updateUser', 'recuperarSenha', 'definirNovaSenha', 'garantirPerfil', 'emailRedirectTo']) {
-  if (!backend.includes(trecho)) falhar('backend.js não implementa o fluxo de e-mail: ' + trecho);
+for (const trecho of [
+  'avatar_url',
+  'atualizar_meu_perfil',
+  'estatisticas_perfil',
+  'excluir_minha_conta',
+  'excluir_usuario',
+  'storage.buckets',
+  'avatares',
+  'demo@gestlux.com.br'
+]) {
+  if (!schema.includes(trecho)) falhar('schema.sql não contém perfil/exclusão: ' + trecho);
 }
-for (const trecho of ['recuperar-form', 'redefinir-form', 'recuperarSenha', 'definirNovaSenha']) {
-  if (!senha.includes(trecho)) falhar('senha.js não trata: ' + trecho);
+for (const trecho of [
+  'atualizarMeuPerfil',
+  'enviarAvatar',
+  'estatisticasPerfil',
+  'alterarSenha',
+  'excluirMinhaConta',
+  'excluirUsuario',
+  "storage.from('avatares')"
+]) {
+  if (!backend.includes(trecho)) falhar('backend.js não implementa perfil/exclusão: ' + trecho);
 }
-if (!/recuperar-senha\.html/.test(loginHtml)) {
-  falhar('login.html não oferece o link de recuperação de senha');
+for (const trecho of [
+  'modal-perfil',
+  'perfil-gatilho',
+  'perfil-excluir-form',
+  'data-excluir-usuario',
+  'carregarEstatisticasPerfil'
+]) {
+  if (!dashboard.includes(trecho)) falhar('dashboard.js não implementa perfil/exclusão: ' + trecho);
 }
-if (!/linkEmailConvite/.test(dashboard) || !/data-enviar/.test(dashboard)) {
-  falhar('convite não oferece envio pelo app de e-mail');
+if (!dashboardHtml.includes('modal-perfil') || !dashboardHtml.includes('perfil-avatar')) {
+  falhar('dashboard.html não contém a janela de perfil');
 }
-if (!/pendenteConfirmacao/.test(backend) || !/pendenteConfirmacao/.test(auth)) {
-  falhar('cadastro com confirmação de e-mail não é tratado');
+if (!/perfil-stats/.test(css) || !/perfil-gatilho/.test(css)) {
+  falhar('CSS não estiliza o perfil');
+}
+if (/recuperar-senha\.html/.test(loginHtml)) {
+  falhar('login ainda aponta para recuperação por e-mail sem SMTP');
 }
 
 if (erros.length) {

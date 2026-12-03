@@ -72,7 +72,10 @@ begin
   if not exists (
     select 1 from public.movimentacoes where organizacao_id = v_org
   ) then
-    insert into public.movimentacoes (organizacao_id, produto_id, produto_nome, tipo, quantidade, valor, criado_em)
+    insert into public.movimentacoes (
+      organizacao_id, produto_id, produto_nome, tipo, quantidade, valor,
+      vendedor_id, vendedor_nome, criado_em
+    )
     select
       v_org,
       p.id,
@@ -80,6 +83,8 @@ begin
       'venda',
       x.qtd,
       p.preco * x.qtd,
+      v_user,
+      'Usuário Demo',
       now() - (x.dias || ' days')::interval
     from public.produtos p
     cross join (values
