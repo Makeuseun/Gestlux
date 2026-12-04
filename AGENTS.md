@@ -16,6 +16,7 @@ Consulte [README.md](README.md) para setup do Supabase, credenciais de demonstra
 
 - Autorização não é apenas visual: ao alterar permissões, confira a UI, as verificações de papel no backend e as políticas/RPCs no `schema.sql`. O banco/RLS é a barreira de segurança efetiva.
 - Preserve o isolamento multi-tenant em consultas e mutações remotas. Alterações de esquema devem continuar seguras para reaplicação e considerar o seed.
+- Cada e-mail pertence a apenas uma organização (`perfis.id` = usuário, com um único `organizacao_id`). Antes da autenticação, não revele se um e-mail já tem conta; conflitos de organização só podem ser informados depois do login.
 - Nunca exponha `service_role` ou chaves `sb_secret_` no navegador. Apenas chaves públicas do Supabase podem ser usadas no frontend.
 - Credenciais de SMTP (Gmail/Resend) e chaves de API de e-mail ficam somente no painel do Supabase ou em segredos de Edge Functions; nunca em `js/config.js`, HTML ou no repositório.
 - Evite dependências novas ou mudanças de framework: não há build step. Dependências atuais de terceiros são carregadas por CDN nos HTMLs.
