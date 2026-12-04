@@ -19,9 +19,17 @@
         <span class="logo-text">Gest<span class="accent">lux</span></span>
       </div>
       <div class="auth-card">
-        <h2>Criar sua conta</h2>
-        <p>Comece a gerenciar sua organização em poucos minutos.</p>
+        <h2 id="cadastro-titulo">Criar sua conta</h2>
+        <p id="cadastro-subtitulo">Comece a gerenciar sua organização em poucos minutos.</p>
         <div class="convite-aviso hidden" id="convite-aviso" role="status"></div>
+        <div class="auth-pendente hidden" id="cadastro-pendente" role="status">
+          <div class="auth-pendente-icone" aria-hidden="true"><i class="fa-regular fa-envelope"></i></div>
+          <h3>Enviamos um link de confirmação</h3>
+          <p>Acesse <strong id="pendente-email"></strong> e clique no link para ativar sua conta.</p>
+          <p class="auth-pendente-dica">Não encontrou? Confira a caixa de spam ou lixo eletrônico.</p>
+          <button type="button" class="btn btn-outline btn-block" id="pendente-reenviar">Reenviar e-mail</button>
+          <p class="auth-footer"><a href="login.html">Já confirmei, quero entrar</a></p>
+        </div>
         <form id="cadastro-form" class="auth-form">
           <div class="form-group">
             <label for="nome">Nome completo</label>
@@ -33,7 +41,7 @@
           </div>
           <div class="form-group">
             <label for="senha">Senha</label>
-            <input type="password" id="senha" name="senha" placeholder="••••••••" autocomplete="new-password" minlength="6" required />
+            <input type="password" id="senha" name="senha" placeholder="••••••••" autocomplete="new-password" minlength="8" required />
           </div>
           <div class="form-group" id="grupo-segmento">
             <label for="segmento">Segmento de atuação</label>

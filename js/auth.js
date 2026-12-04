@@ -14,6 +14,81 @@
     if (window.mostrarToast) window.mostrarToast(mensagem, tipo);
   }
 
+  function paramsDaUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const hash = window.location.hash.replace(/^#/, '');
+    if (hash) {
+      const doHash = new URLSearchParams(hash);
+      ['error', 'error_description'].forEach(function (chave) {
+        if (doHash.get(chave) && !params.get(chave)) params.set(chave, doHash.get(chave));
+      });
+    }
+    return params;
+  }
+
+  function mensagemAuth(erro) {
+    const msg = String((erro && erro.message) || '');
+    const code = String((erro && erro.code) || '');
+
+    if (/email not confirmed/i.test(msg) || /email_not_confirmed/i.test(code)) {
+      return 'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.';
+    }
+    if (/invalid login credentials/i.test(msg) || /invalid_credentials/i.test(code)) {
+      return 'E-mail ou senha incorretos.';
+    }
+    if (/user already registered/i.test(msg) || /user_already_exists/i.test(code)) {
+      return 'Este e-mail já está cadastrado. Entre ou recupere sua senha.';
+    }
+    if (/over_email_send_rate_limit/i.test(msg) || /email rate limit/i.test(msg) || /after \d+ seconds/i.test(msg)) {
+      return 'Aguarde alguns minutos antes de pedir outro e-mail.';
+    }
+    if (/email address not authorized/i.test(msg) || /email_address_not_authorized/i.test(code)) {
+      return 'O envio de e-mail ainda não está configurado no projeto. Avise o administrador.';
+    }
+    if (/token has expired|otp_expired|invalid.*token/i.test(msg)) {
+      return 'Este link expirou ou já foi usado. Solicite um novo.';
+    }
+    return msg || 'Não foi possível concluir a operação. Tente novamente.';
+  }
+
+  function emailNaoConfirmado(erro) {
+    const msg = String((erro && erro.message) || '');
+    const code = String((erro && erro.code) || '');
+    return /email not confirmed/i.test(msg) || /email_not_confirmed/i.test(code);
+  }
+
+  function mostrarAlerta(id, mensagem, tipo) {
+    const alerta = document.getElementById(id);
+    if (!alerta) return;
+    alerta.textContent = mensagem;
+    alerta.classList.remove('hidden');
+    alerta.classList.toggle('auth-alerta-erro', tipo !== 'sucesso');
+    alerta.classList.toggle('auth-alerta-sucesso', tipo === 'sucesso');
+  }
+
+  function esconderAlerta(id) {
+    const alerta = document.getElementById(id);
+    if (alerta) alerta.classList.add('hidden');
+  }
+
+  function iniciarCooldown(botao, textoOriginal, segundos) {
+    if (!botao) return;
+    if (botao._cooldownTimer) clearInterval(botao._cooldownTimer);
+    let restante = segundos;
+    botao.disabled = true;
+    botao.textContent = 'Reenviar em ' + restante + 's';
+    botao._cooldownTimer = setInterval(function () {
+      restante -= 1;
+      if (restante <= 0) {
+        clearInterval(botao._cooldownTimer);
+        botao._cooldownTimer = null;
+        botao.disabled = false;
+        botao.textContent = textoOriginal;
+        return;
+      }
+      botao.textContent = 'Reenviar em ' + restante + 's';
+    }, 1000);
+  }
 
   async function preparar() {
     if (B) {
@@ -32,6 +107,20 @@
       return;
     }
 
+    if (document.getElementById('recuperar-form')) {
+      el.textContent = B.remoto
+        ? 'Enviaremos um link para o e-mail cadastrado. Verifique também a caixa de spam.'
+        : 'A recuperação de senha exige o Supabase conectado.';
+      return;
+    }
+
+    if (document.getElementById('redefinir-form')) {
+      el.textContent = B.remoto
+        ? 'Escolha uma senha com pelo menos 8 caracteres.'
+        : 'A redefinição de senha exige o Supabase conectado.';
+      return;
+    }
+
     if (document.getElementById('login-form')) {
       el.textContent = B.remoto
         ? 'Supabase conectado. Demo: demo@gestlux.com.br / Demo@12345'
@@ -44,6 +133,20 @@
         : (B.remoto
           ? 'Supabase conectado: organização e perfil serão criados no banco.'
           : 'Modo local: os dados ficam salvos apenas neste navegador.');
+    }
+  }
+
+  function avisosDaUrl() {
+    const params = paramsDaUrl();
+    if (params.get('confirmado')) {
+      toast('E-mail confirmado! Entre com sua senha.', 'sucesso');
+    }
+    if (params.get('recuperado')) {
+      toast('Senha redefinida! Entre com a nova senha.', 'sucesso');
+    }
+    const erro = params.get('error_description') || params.get('error');
+    if (erro) {
+      toast(mensagemAuth({ message: erro }), 'erro');
     }
   }
 
@@ -123,11 +226,21 @@
     const form = document.getElementById('login-form');
     if (!form || !B) return;
 
+    const alerta = document.getElementById('login-alerta');
+    const reenviar = document.getElementById('login-reenviar');
+
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       if (!form.checkValidity()) {
         form.reportValidity();
         return;
+      }
+
+      esconderAlerta('login-alerta');
+      if (reenviar) {
+        reenviar.classList.add('hidden');
+        reenviar.disabled = false;
+        reenviar.textContent = 'Reenviar confirmação';
       }
 
       const btn = form.querySelector('button[type="submit"]');
@@ -141,16 +254,92 @@
         await B.login(email, senha);
         window.location.href = 'dashboard.html';
       } catch (erro) {
-        toast((erro && erro.message) || 'Não foi possível entrar. Verifique e-mail e senha.', 'erro');
+        const mensagem = mensagemAuth(erro);
+        toast(mensagem, 'erro');
+        if (alerta) {
+          alerta.textContent = mensagem;
+          alerta.classList.remove('hidden');
+        }
+        if (reenviar && emailNaoConfirmado(erro)) {
+          reenviar.dataset.email = document.getElementById('email').value.trim();
+          reenviar.classList.remove('hidden');
+        }
         btn.textContent = textoOriginal;
         btn.disabled = false;
       }
     });
+
+    if (reenviar) {
+      reenviar.addEventListener('click', async function () {
+        const email = reenviar.dataset.email || document.getElementById('email').value.trim();
+        if (!email) {
+          toast('Informe o e-mail da conta.', 'erro');
+          return;
+        }
+        const textoOriginal = 'Reenviar confirmação';
+        reenviar.disabled = true;
+        reenviar.textContent = 'Enviando...';
+        try {
+          await B.reenviarConfirmacao(email);
+          toast('E-mail de confirmação reenviado. Confira a caixa de entrada e o spam.', 'sucesso');
+          iniciarCooldown(reenviar, textoOriginal, 60);
+        } catch (erro) {
+          toast(mensagemAuth(erro), 'erro');
+          reenviar.disabled = false;
+          reenviar.textContent = textoOriginal;
+        }
+      });
+    }
   }
 
   function iniciarCadastro() {
     const form = document.getElementById('cadastro-form');
     if (!form || !B) return;
+
+    let emailPendente = '';
+
+    function mostrarPendente(email) {
+      const pendente = document.getElementById('cadastro-pendente');
+      const titulo = document.getElementById('cadastro-titulo');
+      const subtitulo = document.getElementById('cadastro-subtitulo');
+      if (!pendente) {
+        toast('Conta criada. Confirme seu e-mail para entrar.', 'sucesso');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      emailPendente = email;
+      const emailEl = document.getElementById('pendente-email');
+      if (emailEl) emailEl.textContent = email;
+      if (titulo) titulo.textContent = 'Confirme seu e-mail';
+      if (subtitulo) subtitulo.textContent = 'Falta só um passo para acessar o Gestlux.';
+      form.classList.add('hidden');
+      const convite = document.getElementById('convite-aviso');
+      if (convite) convite.classList.add('hidden');
+      pendente.classList.remove('hidden');
+    }
+
+    const reenviar = document.getElementById('pendente-reenviar');
+    if (reenviar) {
+      reenviar.addEventListener('click', async function () {
+        if (!emailPendente) {
+          toast('Informe o e-mail da conta.', 'erro');
+          return;
+        }
+        const textoOriginal = 'Reenviar e-mail';
+        reenviar.disabled = true;
+        reenviar.textContent = 'Enviando...';
+        try {
+          await B.reenviarConfirmacao(emailPendente);
+          toast('E-mail reenviado. Confira a caixa de entrada e o spam.', 'sucesso');
+          iniciarCooldown(reenviar, textoOriginal, 60);
+        } catch (erro) {
+          toast(mensagemAuth(erro), 'erro');
+          reenviar.disabled = false;
+          reenviar.textContent = textoOriginal;
+        }
+      });
+    }
 
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -183,13 +372,12 @@
           conviteToken || null
         );
         if (resultado && resultado.pendenteConfirmacao) {
-          toast('Conta criada, mas a confirmação por e-mail está desativada neste projeto. Peça ao administrador para liberar o acesso.', 'erro');
-          window.location.href = 'login.html';
+          mostrarPendente(resultado.email || dados.email);
           return;
         }
         window.location.href = conviteDados ? 'dashboard.html' : 'onboarding.html';
       } catch (erro) {
-        toast((erro && erro.message) || 'Não foi possível criar a conta.', 'erro');
+        toast(mensagemAuth(erro), 'erro');
         btn.textContent = textoOriginal;
         btn.disabled = false;
       }
@@ -206,6 +394,110 @@
     });
   }
 
+  function iniciarRecuperacao() {
+    const form = document.getElementById('recuperar-form');
+    if (!form || !B) return;
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const email = document.getElementById('recuperar-email').value.trim();
+      const btn = form.querySelector('button[type="submit"]');
+      const textoOriginal = btn.textContent;
+      btn.textContent = 'Enviando...';
+      btn.disabled = true;
+
+      try {
+        await B.solicitarRedefinicao(email);
+        const enviado = document.getElementById('recuperar-enviado');
+        const emailEl = document.getElementById('recuperar-email-confirmado');
+        if (emailEl) emailEl.textContent = email;
+        form.classList.add('hidden');
+        if (enviado) enviado.classList.remove('hidden');
+        const titulo = document.getElementById('recuperar-titulo');
+        const subtitulo = document.getElementById('recuperar-subtitulo');
+        if (titulo) titulo.textContent = 'Verifique seu e-mail';
+        if (subtitulo) subtitulo.textContent = 'Se este e-mail estiver cadastrado, você receberá um link para criar uma nova senha.';
+      } catch (erro) {
+        toast(mensagemAuth(erro), 'erro');
+        btn.textContent = textoOriginal;
+        btn.disabled = false;
+      }
+    });
+  }
+
+  async function iniciarRedefinicao() {
+    const form = document.getElementById('redefinir-form');
+    if (!form || !B) return;
+
+    if (!B.remoto) {
+      mostrarAlerta('redefinir-alerta', 'A redefinição de senha exige o Supabase conectado.', 'erro');
+      form.classList.add('hidden');
+      return;
+    }
+
+    let usuario = null;
+    try { usuario = await B.usuario(); } catch (e) { usuario = null; }
+
+    if (!usuario) {
+      const alerta = document.getElementById('redefinir-alerta');
+      if (alerta) {
+        alerta.innerHTML = 'Este link de redefinição é inválido ou expirou. ' +
+          '<a href="recuperar-senha.html">Pedir um novo link</a>.';
+        alerta.classList.remove('hidden');
+      }
+      form.classList.add('hidden');
+      return;
+    }
+
+    const emailEl = document.getElementById('redefinir-email');
+    if (emailEl) emailEl.textContent = usuario.email || '';
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const nova = document.getElementById('nova-senha').value;
+      const confirmar = document.getElementById('confirmar-senha').value;
+      if (nova !== confirmar) {
+        toast('As senhas não conferem.', 'erro');
+        return;
+      }
+      if (nova.length < 8) {
+        toast('A nova senha deve ter pelo menos 8 caracteres.', 'erro');
+        return;
+      }
+
+      const btn = form.querySelector('button[type="submit"]');
+      const textoOriginal = btn.textContent;
+      btn.textContent = 'Salvando...';
+      btn.disabled = true;
+
+      try {
+        await B.redefinirSenha(nova);
+        const sucesso = document.getElementById('redefinir-sucesso');
+        form.classList.add('hidden');
+        if (sucesso) sucesso.classList.remove('hidden');
+        toast('Senha redefinida com sucesso.', 'sucesso');
+        try { await B.logout(); } catch (e) { /* segue para o login de qualquer forma */ }
+        setTimeout(function () {
+          window.location.href = 'login.html?recuperado=1';
+        }, 1400);
+      } catch (erro) {
+        toast(mensagemAuth(erro), 'erro');
+        btn.textContent = textoOriginal;
+        btn.disabled = false;
+      }
+    });
+  }
+
   function iniciarLogout() {
     const btn = document.getElementById('logout-btn');
     if (!btn || !B) return;
@@ -218,10 +510,13 @@
 
   async function init() {
     await preparar();
+    avisosDaUrl();
     await aplicarConvite();
     atualizarAviso();
     iniciarLogin();
     iniciarCadastro();
+    iniciarRecuperacao();
+    await iniciarRedefinicao();
     iniciarLogout();
     await preencherPerfil();
 
@@ -233,7 +528,7 @@
           return;
         }
       } catch (e) {
-        toast((e && e.message) || 'Não foi possível ativar seu acesso.', 'erro');
+        toast(mensagemAuth(e), 'erro');
       }
     }
 

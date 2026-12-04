@@ -58,6 +58,8 @@ for (const nome of [
   'index.html',
   'login.html',
   'cadastro.html',
+  'recuperar-senha.html',
+  'redefinir-senha.html',
   'onboarding.html',
   'dashboard.html',
   'css/style.css',
@@ -268,8 +270,10 @@ if (!dashboardHtml.includes('perfil-gatilho') || !dashboard.includes('atualizarP
   falhar('perfil do usuário não aparece ao lado da logo');
 }
 
-// 12. Perfil, avatar e exclusão de conta (sem SMTP e sem service_role no front)
+// 12. Perfil, avatar, exclusão de conta e autenticação por e-mail
 const loginHtml = fs.readFileSync(path.join(raiz, 'login.html'), 'utf8');
+const recuperarHtml = fs.readFileSync(path.join(raiz, 'recuperar-senha.html'), 'utf8');
+const redefinirHtml = fs.readFileSync(path.join(raiz, 'redefinir-senha.html'), 'utf8');
 for (const trecho of [
   'avatar_url',
   'atualizar_meu_perfil',
@@ -308,8 +312,38 @@ if (!dashboardHtml.includes('modal-perfil') || !dashboardHtml.includes('perfil-a
 if (!/perfil-stats/.test(css) || !/perfil-gatilho/.test(css)) {
   falhar('CSS não estiliza o perfil');
 }
-if (/recuperar-senha\.html/.test(loginHtml)) {
-  falhar('login ainda aponta para recuperação por e-mail sem SMTP');
+if (!/recuperar-senha\.html/.test(loginHtml)) {
+  falhar('login.html não oferece recuperação de senha');
+}
+for (const trecho of ['login-alerta', 'login-reenviar']) {
+  if (!loginHtml.includes(trecho)) falhar('login.html não prepara confirmação/reenvio: ' + trecho);
+}
+for (const trecho of ['cadastro-pendente', 'pendente-reenviar', 'pendente-email']) {
+  if (!cadastroHtml.includes(trecho)) falhar('cadastro.html não prepara confirmação pendente: ' + trecho);
+}
+for (const trecho of ['recuperar-form', 'recuperar-enviado', 'recuperar-email-confirmado']) {
+  if (!recuperarHtml.includes(trecho)) falhar('recuperar-senha.html não contém: ' + trecho);
+}
+for (const trecho of ['redefinir-form', 'redefinir-alerta', 'redefinir-sucesso', 'confirmar-senha']) {
+  if (!redefinirHtml.includes(trecho)) falhar('redefinir-senha.html não contém: ' + trecho);
+}
+for (const trecho of [
+  'reenviarConfirmacao',
+  'solicitarRedefinicao',
+  'redefinirSenha',
+  'emailRedirectTo',
+  'login.html?confirmado=1'
+]) {
+  if (!backend.includes(trecho)) falhar('backend.js não implementa autenticação por e-mail: ' + trecho);
+}
+for (const trecho of ["params.get('confirmado')", "params.get('recuperado')", 'iniciarRecuperacao', 'iniciarRedefinicao']) {
+  if (!auth.includes(trecho)) falhar('auth.js não trata fluxo de e-mail: ' + trecho);
+}
+if (!/auth-alerta|auth-pendente/.test(css)) {
+  falhar('CSS não estiliza alertas/estado pendente da autenticação');
+}
+if (!/minlength="8"/.test(cadastroHtml) || !/minlength="8"/.test(redefinirHtml)) {
+  falhar('senha mínima deveria ser 8 caracteres no cadastro e na redefinição');
 }
 
 if (erros.length) {
