@@ -5,23 +5,38 @@
   'use strict';
 
   const modulos = (window.GESTLUX && window.GESTLUX.modulos) || [];
+  const rotulosStatus = { disponivel: 'Disponível', evolucao: 'Em evolução', breve: 'Em breve' };
+
+  function ordemStatus(status) {
+    const ordem = ['disponivel', 'evolucao', 'breve'].indexOf(status);
+    return ordem === -1 ? 3 : ordem;
+  }
 
   function renderizarModulos(filtro) {
     const grid = document.getElementById('modulos-grid');
     if (!grid) return;
 
-    const filtrados = filtro === 'todos' ? modulos : modulos.filter(function (m) {
+    const filtrados = (filtro === 'todos' ? modulos : modulos.filter(function (m) {
       return m.tema === filtro;
+    })).slice().sort(function (a, b) {
+      return ordemStatus(a.status) - ordemStatus(b.status);
     });
 
     grid.innerHTML = filtrados.map(function (m) {
+      const status = rotulosStatus[m.status] ? m.status : '';
+      const tags = (m.tags || []).filter(function (tag) {
+        return !(status === 'breve' && /^em breve$/i.test(tag));
+      });
       return [
         '<article class="modulo-card" data-tema="', m.tema, '">',
+        '<div class="modulo-topo">',
         '<div class="modulo-icon"><i class="', m.icone, '"></i></div>',
+        status ? '<span class="modulo-status modulo-status-' + status + '">' + rotulosStatus[status] + '</span>' : '',
+        '</div>',
         '<h3>', m.titulo, '</h3>',
         '<p>', m.descricao, '</p>',
         '<div class="modulo-tags">',
-        m.tags.map(function (tag) { return '<span class="modulo-tag">' + tag + '</span>'; }).join(''),
+        tags.map(function (tag) { return '<span class="modulo-tag">' + tag + '</span>'; }).join(''),
         '</div></article>'
       ].join('');
     }).join('');
@@ -76,31 +91,6 @@
     });
   }
 
-  function inicializarFormularioContato() {
-    const form = document.getElementById('contato-form');
-    if (!form) return;
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-      }
-
-      const btn = form.querySelector('button[type="submit"]');
-      const textoOriginal = btn.textContent;
-      btn.textContent = 'Enviando...';
-      btn.disabled = true;
-
-      setTimeout(function () {
-        btn.textContent = textoOriginal;
-        btn.disabled = false;
-        form.reset();
-        if (window.mostrarToast) window.mostrarToast('Solicitação registrada nesta demonstração. Nenhum e-mail foi enviado.');
-      }, 900);
-    });
-  }
-
   function inicializarHeaderScroll() {
     const header = document.getElementById('header');
     if (!header) return;
@@ -135,7 +125,6 @@
   function init() {
     inicializarMenuMobile();
     inicializarFiltroModulos();
-    inicializarFormularioContato();
     inicializarHeaderScroll();
     inicializarNavAtiva();
   }

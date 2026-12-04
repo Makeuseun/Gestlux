@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gestlux | Sistema de Gestão Flexível</title>
-  <meta name="description" content="Plataforma de gestão adaptável para empresas, escolas, clínicas e varejo." />
+  <title>Gestlux | Gestão que começa pelo varejo</title>
+  <meta name="description" content="Estoque, PDV e vendas para o varejo, com equipe, papéis de acesso e dados isolados por empresa. Empresarial, educação e saúde em evolução." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,13 +27,14 @@
           <li><a href="#modulos" class="nav-link">Módulos</a></li>
           <li><a href="#demo" class="nav-link">Demo Rápida</a></li>
           <li><a href="#publicos" class="nav-link">Para Quem É</a></li>
-          <li><a href="#contato" class="nav-link">Contato</a></li>
+          <li class="nav-mobile-only"><a href="login.html" class="nav-link-conta">Entrar</a></li>
         </ul>
         <div class="nav-actions">
           <button class="btn btn-outline btn-icone" id="theme-toggle" aria-label="Ativar tema escuro">
             <i class="fa-solid fa-moon"></i>
           </button>
-          <a href="login.html" class="btn btn-primary">Entrar</a>
+          <a href="login.html" class="btn btn-outline btn-entrar">Entrar</a>
+          <a href="cadastro.html" class="btn btn-primary">Criar conta</a>
         </div>
         <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menu" aria-expanded="false">
           <i class="fa-solid fa-bars"></i>
@@ -46,25 +47,25 @@
     <section class="hero" id="inicio">
       <div class="container hero-grid">
         <div class="hero-content">
-          <span class="badge">Sistema de Gestão Multi-público</span>
-          <h1>Gestão inteligente que se adapta ao seu negócio.</h1>
-          <p>Uma plataforma flexível para empresas, instituições de ensino, clínicas, varejo e qualquer organização que precise organizar processos, pessoas e dados em um só lugar.</p>
+          <span class="badge">Varejo disponível agora</span>
+          <h1>Gestão que começa pelo varejo e cresce com o seu negócio.</h1>
+          <p>Estoque, PDV e vendas já funcionam, com equipe, papéis de acesso e dados isolados por empresa. Empresarial, educação e saúde estão em evolução.</p>
           <div class="hero-actions">
-            <a href="#demo" class="btn btn-primary btn-lg">Ver demonstração</a>
-            <a href="#modulos" class="btn btn-outline btn-lg">Conhecer os módulos</a>
+            <a href="cadastro.html" class="btn btn-primary btn-lg">Criar conta</a>
+            <a href="#demo" class="btn btn-outline btn-lg">Ver a demonstração</a>
           </div>
           <div class="hero-stats">
             <div class="stat">
-              <span class="stat-value">Configurável</span>
-              <span class="stat-label">Por setor</span>
+              <span class="stat-value">Varejo</span>
+              <span class="stat-label">Disponível agora</span>
             </div>
             <div class="stat">
-              <span class="stat-value">8</span>
-              <span class="stat-label">Módulos no MVP</span>
+              <span class="stat-value">Multiempresa</span>
+              <span class="stat-label">Dados isolados por organização</span>
             </div>
             <div class="stat">
-              <span class="stat-value">100%</span>
-              <span class="stat-label">Em português</span>
+              <span class="stat-value">3 setores</span>
+              <span class="stat-label">Em evolução</span>
             </div>
           </div>
         </div>
@@ -73,28 +74,40 @@
             <div class="dashboard-header">
               <div class="dashboard-avatar"></div>
               <div class="dashboard-info">
-                <div class="dashboard-title">Painel de Controle</div>
-                <div class="dashboard-sub">Exemplo • 12 tarefas pendentes</div>
+                <div class="dashboard-title">Painel de Varejo</div>
+                <div class="dashboard-sub">Exemplo ilustrativo • Loja Central</div>
               </div>
             </div>
             <div class="dashboard-body">
               <div class="metric-grid">
                 <div class="metric">
-                  <div class="metric-value">R$ 84.200</div>
-                  <div class="metric-label">Receita mensal</div>
+                  <div class="metric-value">R$ 2.430</div>
+                  <div class="metric-label">Vendas no dia</div>
                 </div>
                 <div class="metric">
-                  <div class="metric-value">1.240</div>
-                  <div class="metric-label">Usuários ativos</div>
+                  <div class="metric-value">340</div>
+                  <div class="metric-label">Itens em estoque</div>
                 </div>
                 <div class="metric">
-                  <div class="metric-value">92%</div>
-                  <div class="metric-label">Taxa de conclusão</div>
+                  <div class="metric-value">12</div>
+                  <div class="metric-label">Baixo estoque</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-value">9</div>
+                  <div class="metric-label">Vendas registradas</div>
                 </div>
               </div>
-              <div class="chart-placeholder">
-                <i class="fa-solid fa-chart-line"></i>
-                <span>Desempenho dos últimos 30 dias • dados ilustrativos</span>
+              <div class="mini-chart" role="img" aria-label="Gráfico ilustrativo com as vendas dos últimos 7 dias">
+                <div class="mini-chart-bars" aria-hidden="true">
+                  <span style="--h: 38%"></span>
+                  <span style="--h: 54%"></span>
+                  <span style="--h: 46%"></span>
+                  <span style="--h: 70%"></span>
+                  <span style="--h: 62%"></span>
+                  <span style="--h: 88%"></span>
+                  <span style="--h: 76%"></span>
+                </div>
+                <span class="mini-chart-legenda">Vendas dos últimos 7 dias • dados ilustrativos</span>
               </div>
             </div>
           </div>
@@ -106,8 +119,8 @@
       <div class="container">
         <div class="section-header">
           <span class="section-tag">Módulos</span>
-          <h2>Funcionalidades que se adaptam à sua rotina</h2>
-          <p>Ative apenas o que faz sentido para o seu público. Cada módulo pode ser configurado independentemente.</p>
+          <h2>O que já funciona e o que está a caminho</h2>
+          <p>Estoque e vendas para varejo já estão disponíveis. Os demais módulos aparecem na demonstração e estão marcados com o status real de cada um.</p>
         </div>
         <div class="filter-chips" role="group" aria-label="Filtrar módulos por setor">
           <button class="chip active" data-filter="todos" aria-pressed="true">Todos</button>
@@ -117,7 +130,7 @@
           <button class="chip" data-filter="varejo" aria-pressed="false">Varejo</button>
         </div>
         <div class="modulos-grid" id="modulos-grid"></div>
-        <p class="section-note">Itens marcados como "em breve" fazem parte do roadmap e ainda não estão implementados neste MVP.</p>
+        <p class="section-note"><strong>Disponível</strong>: funciona no painel hoje. <strong>Em evolução</strong>: aparece na demonstração, mas ainda não opera com dados reais. <strong>Em breve</strong>: previsto no roadmap e ainda não implementado.</p>
       </div>
     </section>
 
@@ -161,90 +174,76 @@
     <section class="publicos" id="publicos">
       <div class="container">
         <div class="section-header">
-          <span class="section-tag">Versatilidade</span>
-          <h2>Para diferentes realidades, uma mesma plataforma</h2>
+          <span class="section-tag">Setores</span>
+          <h2>Começamos pelo varejo e crescemos para outros setores</h2>
+          <p>O varejo já opera com dados reais. Empresarial, educacional e saúde aparecem na demonstração e fazem parte do roadmap.</p>
         </div>
         <div class="publicos-grid">
           <article class="publico-card" data-tema="empresarial">
-            <div class="publico-icon"><i class="fa-solid fa-building"></i></div>
+            <div class="publico-topo">
+              <div class="publico-icon"><i class="fa-solid fa-building"></i></div>
+              <span class="modulo-status modulo-status-evolucao">Em evolução</span>
+            </div>
             <h3>Empresarial</h3>
-            <p>Controle de projetos, tarefas, fluxo de caixa e relatórios gerenciais em tempo real.</p>
+            <p>Projetos, tarefas, fluxo de caixa e relatórios gerenciais. Hoje disponível como demonstração do painel.</p>
             <ul class="publico-lista">
-              <li><i class="fa-solid fa-check"></i> Gestão de projetos</li>
-              <li><i class="fa-solid fa-check"></i> Fluxo de caixa</li>
-              <li><i class="fa-solid fa-check"></i> Relatórios gerenciais</li>
+              <li><i class="fa-regular fa-clock planejado"></i> Gestão de projetos</li>
+              <li><i class="fa-regular fa-clock planejado"></i> Fluxo de caixa</li>
+              <li><i class="fa-regular fa-clock planejado"></i> Relatórios gerenciais</li>
             </ul>
           </article>
           <article class="publico-card" data-tema="educacional">
-            <div class="publico-icon"><i class="fa-solid fa-school"></i></div>
+            <div class="publico-topo">
+              <div class="publico-icon"><i class="fa-solid fa-school"></i></div>
+              <span class="modulo-status modulo-status-evolucao">Em evolução</span>
+            </div>
             <h3>Educacional</h3>
-            <p>Gestão de alunos, turmas, notas, frequência e comunicação com responsáveis.</p>
+            <p>Alunos, turmas, notas e frequência. Hoje disponível como demonstração do painel.</p>
             <ul class="publico-lista">
-              <li><i class="fa-solid fa-check"></i> Diário de classe digital</li>
-              <li><i class="fa-solid fa-check"></i> Calendário acadêmico</li>
-              <li><i class="fa-solid fa-check"></i> Portal do aluno</li>
+              <li><i class="fa-regular fa-clock planejado"></i> Diário de classe digital</li>
+              <li><i class="fa-regular fa-clock planejado"></i> Calendário acadêmico</li>
+              <li><i class="fa-regular fa-clock planejado"></i> Portal do aluno</li>
             </ul>
           </article>
           <article class="publico-card" data-tema="saude">
-            <div class="publico-icon"><i class="fa-solid fa-hospital"></i></div>
+            <div class="publico-topo">
+              <div class="publico-icon"><i class="fa-solid fa-hospital"></i></div>
+              <span class="modulo-status modulo-status-evolucao">Em evolução</span>
+            </div>
             <h3>Saúde &amp; Clínicas</h3>
             <p>Agenda de consultas, histórico do paciente e controle de exames. Módulos clínicos em desenvolvimento.</p>
             <ul class="publico-lista">
-              <li><i class="fa-solid fa-check"></i> Agenda médica</li>
-              <li><i class="fa-solid fa-check"></i> Prontuário (em breve)</li>
-              <li><i class="fa-solid fa-check"></i> Laudos e receitas</li>
+              <li><i class="fa-regular fa-clock planejado"></i> Agenda médica</li>
+              <li><i class="fa-regular fa-clock planejado"></i> Prontuário (em breve)</li>
+              <li><i class="fa-regular fa-clock planejado"></i> Laudos e receitas (em breve)</li>
             </ul>
           </article>
           <article class="publico-card" data-tema="varejo">
-            <div class="publico-icon"><i class="fa-solid fa-store"></i></div>
+            <div class="publico-topo">
+              <div class="publico-icon"><i class="fa-solid fa-store"></i></div>
+              <span class="modulo-status modulo-status-disponivel">Disponível</span>
+            </div>
             <h3>Varejo &amp; Comércio</h3>
-            <p>Controle de estoque, PDV, vendas online/offline, fornecedores e fidelidade.</p>
+            <p>Estoque com lote e validade, alertas de reposição, registro de vendas por vendedor e relatórios.</p>
             <ul class="publico-lista">
-              <li><i class="fa-solid fa-check"></i> Controle de estoque</li>
-              <li><i class="fa-solid fa-check"></i> PDV integrado</li>
-              <li><i class="fa-solid fa-check"></i> Relatórios de vendas</li>
+              <li><i class="fa-solid fa-check"></i> Controle de estoque com lote e validade</li>
+              <li><i class="fa-solid fa-check"></i> Registro de vendas por vendedor</li>
+              <li><i class="fa-solid fa-check"></i> Relatórios de vendas e exportação em CSV</li>
             </ul>
           </article>
         </div>
+        <p class="section-note"><i class="fa-solid fa-check"></i> funciona hoje &nbsp;·&nbsp; <i class="fa-regular fa-clock"></i> planejado ou em demonstração</p>
       </div>
     </section>
 
-    <section class="contato" id="contato">
-      <div class="container contato-grid">
-        <div class="contato-info">
-          <h2>Pronto para organizar sua gestão?</h2>
-          <p>Fale com nossa equipe e descubra qual configuração ideal para o seu segmento.</p>
-          <div class="contato-dados">
-            <p><i class="fa-solid fa-envelope"></i> contato@gestlux.com.br</p>
-            <p><i class="fa-solid fa-circle-info"></i> Demonstração — dados de contato ilustrativos</p>
-          </div>
+    <section class="cta-final" id="comecar">
+      <div class="container cta-final-inner">
+        <h2>Comece pelo varejo hoje</h2>
+        <p>Crie sua conta, escolha os módulos e cadastre seus primeiros produtos. Esta é uma versão de piloto, aberta às primeiras lojas.</p>
+        <div class="cta-final-actions">
+          <a href="cadastro.html" class="btn btn-primary btn-lg">Criar conta</a>
+          <a href="login.html" class="btn btn-outline btn-lg">Já tenho conta</a>
         </div>
-        <form class="contato-form" id="contato-form">
-          <div class="form-group">
-            <label for="nome">Nome completo</label>
-            <input type="text" id="nome" name="nome" placeholder="Digite seu nome" required />
-          </div>
-          <div class="form-group">
-            <label for="email">E-mail corporativo</label>
-            <input type="email" id="email" name="email" placeholder="empresa@exemplo.com" required />
-          </div>
-          <div class="form-group">
-            <label for="segmento">Segmento de atuação</label>
-            <select id="segmento" name="segmento" required>
-              <option value="" disabled selected>Selecione uma opção</option>
-              <option value="empresarial">Empresarial</option>
-              <option value="educacional">Educacional</option>
-              <option value="saude">Saúde</option>
-              <option value="varejo">Varejo</option>
-              <option value="outro">Outro</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="mensagem">Mensagem (opcional)</label>
-            <textarea id="mensagem" name="mensagem" rows="3" placeholder="Conte um pouco sobre sua operação"></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary btn-lg btn-block">Solicitar demonstração</button>
-        </form>
       </div>
     </section>
   </main>
@@ -255,7 +254,11 @@
         <img class="logo-icon" src="favicon.svg" alt="" aria-hidden="true" />
         <span class="logo-text">Gest<span class="accent">lux</span></span>
       </div>
-      <p class="footer-copy">© 2026 Gestlux. MVP operacional — pronto para o primeiro piloto.</p>
+      <div class="footer-links">
+        <a href="login.html">Entrar</a>
+        <a href="cadastro.html">Criar conta</a>
+      </div>
+      <p class="footer-copy">© 2026 Gestlux. Versão de piloto, aberta às primeiras lojas.</p>
     </div>
   </footer>
 
