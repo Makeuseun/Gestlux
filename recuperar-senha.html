@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recuperar senha | Gestlux</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-container">
+      <div class="auth-brand">
+        <img class="logo-icon" src="favicon.svg" alt="" aria-hidden="true" />
+        <span class="logo-text">Gest<span class="accent">lux</span></span>
+      </div>
+      <div class="auth-card">
+        <h2 id="recuperar-titulo">Recuperar acesso</h2>
+        <p id="recuperar-subtitulo">Informe seu e-mail e enviaremos um link para criar uma nova senha.</p>
+        <form id="recuperar-form" class="auth-form">
+          <div class="form-group">
+            <label for="recuperar-email">E-mail</label>
+            <input type="email" id="recuperar-email" name="email" placeholder="seu@email.com" autocomplete="email" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Enviar link</button>
+        </form>
+        <div class="auth-pendente hidden" id="recuperar-enviado" role="status">
+          <div class="auth-pendente-icone" aria-hidden="true"><i class="fa-regular fa-envelope"></i></div>
+          <h3>Verifique seu e-mail</h3>
+          <p>Se <strong id="recuperar-email-confirmado"></strong> estiver cadastrado, você receberá um link para criar uma nova senha.</p>
+          <p class="auth-pendente-dica">O link expira em pouco tempo. Confira também a caixa de spam.</p>
+          <p class="auth-footer"><a href="login.html">Voltar para o login</a></p>
+        </div>
+        <p class="auth-footer" id="recuperar-voltar">
+          <a href="login.html">Lembrou a senha? Entrar</a>
+        </p>
+        <p class="auth-aviso" id="modo-aviso">Carregando modo de operação...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/theme.js"></script>
+  <script src="js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

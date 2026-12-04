@@ -21,6 +21,7 @@
       <div class="auth-card">
         <h2>Entrar na sua conta</h2>
         <p>Acesse o painel de gestão da sua organização.</p>
+        <div class="auth-alerta hidden" id="login-alerta" role="alert"></div>
         <form id="login-form" class="auth-form">
           <div class="form-group">
             <label for="email">E-mail</label>
@@ -35,6 +36,8 @@
             <label for="remember">Lembrar-me</label>
           </div>
           <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+          <button type="button" class="btn btn-outline btn-block hidden auth-reenviar" id="login-reenviar">Reenviar confirmação</button>
+          <p class="auth-esqueci"><a href="recuperar-senha.html">Esqueci minha senha</a></p>
           <p class="auth-footer">
             <span>Não tem uma conta?</span> <a href="cadastro.html">Criar conta</a>
           </p>
