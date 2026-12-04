@@ -20,6 +20,10 @@
     return new Date(Date.now() - (diasAtras || 0) * 86400000).toISOString();
   }
 
+  function urlDoApp(caminho) {
+    return new URL(caminho, window.location.href).toString();
+  }
+
   function bancoInicial() {
     const produtos = [
       { id: uid(), nome: 'Camiseta Básica', sku: 'CAM-001', preco: 79.90, quantidade: 120, minimo: 20 },
@@ -192,6 +196,7 @@
         email: email,
         password: senha,
         options: {
+          emailRedirectTo: urlDoApp('login.html?confirmado=1'),
           data: {
             nome: nome,
             segmento: segmento || 'varejo',
@@ -236,6 +241,45 @@
     if (convite) convite.status = 'aceito';
     salvarDb();
     return usuarioLocal();
+  }
+
+  async function reenviarConfirmacao(email) {
+    if (modo !== 'remoto') {
+      throw new Error('O reenvio de confirmação exige o Supabase conectado.');
+    }
+    const destino = String(email || '').trim();
+    if (!destino) throw new Error('Informe o e-mail da conta.');
+
+    const { error } = await cliente.auth.resend({
+      type: 'signup',
+      email: destino,
+      options: { emailRedirectTo: urlDoApp('login.html?confirmado=1') }
+    });
+    if (error) throw error;
+  }
+
+  async function solicitarRedefinicao(email) {
+    if (modo !== 'remoto') {
+      throw new Error('A recuperação de senha exige o Supabase conectado. No modo local, qualquer senha é aceita.');
+    }
+    const destino = String(email || '').trim();
+    if (!destino) throw new Error('Informe seu e-mail.');
+
+    const { error } = await cliente.auth.resetPasswordForEmail(destino, {
+      redirectTo: urlDoApp('redefinir-senha.html')
+    });
+    if (error) throw error;
+  }
+
+  async function redefinirSenha(novaSenha) {
+    const nova = String(novaSenha || '');
+    if (nova.length < 8) throw new Error('A nova senha deve ter pelo menos 8 caracteres.');
+    if (modo !== 'remoto') {
+      throw new Error('A redefinição de senha exige o Supabase conectado.');
+    }
+
+    const { error } = await cliente.auth.updateUser({ password: nova });
+    if (error) throw error;
   }
 
   function validarAvatar(arquivo) {
@@ -344,7 +388,7 @@
 
   async function alterarSenha(senhaAtual, novaSenha) {
     const nova = String(novaSenha || '');
-    if (nova.length < 6) throw new Error('A nova senha deve ter pelo menos 6 caracteres.');
+    if (nova.length < 8) throw new Error('A nova senha deve ter pelo menos 8 caracteres.');
     if (modo !== 'remoto') {
       throw new Error('A troca de senha exige o Supabase conectado. No modo local, qualquer senha é aceita.');
     }
@@ -1016,6 +1060,9 @@
     get remoto() { return modo === 'remoto'; },
     login: login,
     cadastro: cadastro,
+    reenviarConfirmacao: reenviarConfirmacao,
+    solicitarRedefinicao: solicitarRedefinicao,
+    redefinirSenha: redefinirSenha,
     garantirPerfil: garantirPerfil,
     atualizarMeuPerfil: atualizarMeuPerfil,
     enviarAvatar: enviarAvatar,

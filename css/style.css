@@ -1750,6 +1750,91 @@ img {
   color: var(--texto-suave);
 }
 
+.auth-alerta {
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--raio);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  border: 1px solid transparent;
+}
+
+.auth-alerta a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.auth-alerta-erro {
+  border-color: rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--cor-erro);
+}
+
+.auth-alerta-sucesso {
+  border-color: rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.08);
+  color: var(--cor-sucesso);
+}
+
+.auth-esqueci {
+  margin: -0.25rem 0 1rem;
+  text-align: right;
+  font-size: 0.82rem;
+}
+
+.auth-esqueci a {
+  color: var(--cor-primaria);
+  font-weight: 500;
+}
+
+.auth-esqueci a:hover {
+  text-decoration: underline;
+}
+
+.auth-reenviar {
+  margin-top: 0.75rem;
+}
+
+.auth-pendente {
+  text-align: center;
+  padding: 0.5rem 0 1rem;
+}
+
+.auth-pendente-icone {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--cor-primaria);
+  font-size: 1.4rem;
+}
+
+.auth-pendente h3 {
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.auth-pendente p {
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin-bottom: 0.9rem;
+}
+
+.auth-pendente strong {
+  color: var(--texto);
+  word-break: break-all;
+}
+
+.auth-pendente-dica {
+  font-size: 0.8rem !important;
+}
+
 .form-group textarea {
   padding: 0.75rem 1rem;
   border: 1px solid var(--borda);
