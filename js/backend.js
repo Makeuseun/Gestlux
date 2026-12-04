@@ -113,7 +113,7 @@
 
   // Cria o perfil/organização depois do cadastro.
   // O convite e os dados do cadastro ficam no metadata do usuário.
-  async function garantirPerfil() {
+  async function garantirPerfil(tokenConvite) {
     if (modo !== 'remoto') return null;
 
     const resultado = await cliente.auth.getUser();
@@ -125,19 +125,33 @@
       .eq('id', user.id)
       .maybeSingle();
     if (perfil.error) throw perfil.error;
-    if (perfil.data) return user;
 
     const meta = user.user_metadata || {};
     const nome = String(meta.nome || (user.email || '').split('@')[0] || 'Usuário');
     const segmento = String(meta.segmento || 'varejo');
+    const convite = tokenConvite || meta.convite;
 
-    if (meta.convite) {
-      const convite = await cliente.rpc('aceitar_convite', {
-        p_token: meta.convite,
+    // Convite explícito (link) tem prioridade. A RPC valida se a conta
+    // ainda não tem organização, se já está na mesma ou se pertence a outra.
+    if (tokenConvite) {
+      const aceite = await cliente.rpc('aceitar_convite', {
+        p_token: tokenConvite,
         p_nome_usuario: nome,
         p_email_usuario: user.email
       });
-      if (convite.error) throw convite.error;
+      if (aceite.error) throw aceite.error;
+      return user;
+    }
+
+    if (perfil.data) return user;
+
+    if (convite) {
+      const aceite = await cliente.rpc('aceitar_convite', {
+        p_token: convite,
+        p_nome_usuario: nome,
+        p_email_usuario: user.email
+      });
+      if (aceite.error) throw aceite.error;
     } else {
       const criacao = await cliente.rpc('criar_organizacao', {
         p_nome: nome,
@@ -177,11 +191,11 @@
     db();
   }
 
-  async function login(email, senha) {
+  async function login(email, senha, tokenConvite) {
     if (modo === 'remoto') {
       const { data, error } = await cliente.auth.signInWithPassword({ email: email, password: senha });
       if (error) throw error;
-      await garantirPerfil();
+      await garantirPerfil(tokenConvite || null);
       return await usuario() || { nome: email.split('@')[0], email: email };
     }
 
@@ -204,7 +218,14 @@
           }
         }
       });
-      if (error) throw error;
+      if (error) {
+        // Com "Confirm email" desligado, o Supabase informa a existência da
+        // conta. A tela usa a mesma mensagem neutra do fluxo de confirmação.
+        if (error.code === 'user_already_exists' || /user already registered/i.test(error.message || '')) {
+          return { pendenteConfirmacao: true, email: email };
+        }
+        throw error;
+      }
       if (!data.session) {
         return { pendenteConfirmacao: true, email: email };
       }
@@ -255,7 +276,13 @@
       email: destino,
       options: { emailRedirectTo: urlDoApp('login.html?confirmado=1') }
     });
-    if (error) throw error;
+    if (error) {
+      // Não confirmar se a conta existe: o aviso permanece neutro.
+      if (error.code === 'user_already_confirmed' || /already confirmed/i.test(error.message || '')) {
+        return;
+      }
+      throw error;
+    }
   }
 
   async function solicitarRedefinicao(email) {

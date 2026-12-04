@@ -1234,7 +1234,7 @@
       '<section class="card">' +
       '<div class="card-header"><h3>' + esc('Convidar por link') + '</h3></div>' +
       '<div class="card-body">' +
-      '<p class="texto-suave">' + esc('Gere um link, copie e envie para a pessoa. O Gestlux não envia e-mail automaticamente.') + '</p>' +
+      '<p class="texto-suave">' + esc('Gere um link, copie e envie para a pessoa. O Gestlux não envia e-mail automaticamente. Cada e-mail pode participar de apenas uma organização; se a pessoa já tiver conta em outra, o convite não poderá ser aceito.') + '</p>' +
       '<form id="form-convite" class="form-convite">' +
       '<label>' + esc('Nome') + ' <input type="text" id="convite-nome" placeholder="Nome da pessoa" autocomplete="off" /></label>' +
       '<label>' + esc('E-mail') + ' <input type="email" id="convite-email" placeholder="pessoa@empresa.com.br" required /></label>' +
