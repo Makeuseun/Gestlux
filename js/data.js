@@ -7,6 +7,7 @@
   const modulos = [
     {
       id: 1,
+      status: 'evolucao',
       tema: 'empresarial',
       titulo: 'Gestão de Projetos',
       icone: 'fa-solid fa-layer-group',
@@ -15,6 +16,7 @@
     },
     {
       id: 2,
+      status: 'evolucao',
       tema: 'empresarial',
       titulo: 'Financeiro & Fluxo de Caixa',
       icone: 'fa-solid fa-money-bill-wave',
@@ -23,6 +25,7 @@
     },
     {
       id: 3,
+      status: 'evolucao',
       tema: 'educacional',
       titulo: 'Diário de Classe Digital',
       icone: 'fa-solid fa-book-open-reader',
@@ -31,6 +34,7 @@
     },
     {
       id: 4,
+      status: 'evolucao',
       tema: 'educacional',
       titulo: 'Calendário Acadêmico',
       icone: 'fa-solid fa-calendar-days',
@@ -39,6 +43,7 @@
     },
     {
       id: 5,
+      status: 'breve',
       tema: 'saude',
       titulo: 'Prontuário Eletrônico',
       icone: 'fa-solid fa-file-medical',
@@ -47,6 +52,7 @@
     },
     {
       id: 6,
+      status: 'evolucao',
       tema: 'saude',
       titulo: 'Agenda Médica',
       icone: 'fa-solid fa-calendar-check',
@@ -55,6 +61,7 @@
     },
     {
       id: 7,
+      status: 'disponivel',
       tema: 'varejo',
       titulo: 'Controle de Estoque',
       icone: 'fa-solid fa-boxes-stacked',
@@ -63,6 +70,7 @@
     },
     {
       id: 8,
+      status: 'disponivel',
       tema: 'varejo',
       titulo: 'PDV e Vendas',
       icone: 'fa-solid fa-cash-register',
