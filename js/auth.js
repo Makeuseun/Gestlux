@@ -39,6 +39,15 @@
     if (/user already registered/i.test(msg) || /user_already_exists/i.test(code)) {
       return 'Este e-mail já está cadastrado. Entre ou recupere sua senha.';
     }
+    if (/já pertence a outra organização|pertence a uma organização/i.test(msg)) {
+      return 'Sua conta já está vinculada a outra organização. Como cada e-mail pode participar de apenas uma organização, este convite não pode ser aceito. Use outro e-mail ou solicite a exclusão da conta atual.';
+    }
+    if (/use o e-mail do convite/i.test(msg)) {
+      return 'Você está conectado com outro e-mail. Saia e entre com o e-mail deste convite.';
+    }
+    if (/user already confirmed|already confirmed/i.test(msg) || /user_already_confirmed/i.test(code)) {
+      return 'Se este e-mail tiver um cadastro pendente, enviaremos um novo link. Caso contrário, use Entrar ou recupere o acesso.';
+    }
     if (/over_email_send_rate_limit/i.test(msg) || /email rate limit/i.test(msg) || /after \d+ seconds/i.test(msg)) {
       return 'Aguarde alguns minutos antes de pedir outro e-mail.';
     }
@@ -55,6 +64,41 @@
     const msg = String((erro && erro.message) || '');
     const code = String((erro && erro.code) || '');
     return /email not confirmed/i.test(msg) || /email_not_confirmed/i.test(code);
+  }
+
+  function conviteDaUrl() {
+    return new URLSearchParams(window.location.search).get('convite') || '';
+  }
+
+  function urlLoginComConvite(token) {
+    return 'login.html' + (token ? '?convite=' + encodeURIComponent(token) : '');
+  }
+
+  function mostrarAlertaComLink(id, mensagem, textoLink, hrefLink) {
+    const alerta = document.getElementById(id);
+    if (!alerta) return;
+    alerta.textContent = mensagem + ' ';
+    const link = document.createElement('a');
+    link.href = hrefLink;
+    link.textContent = textoLink;
+    alerta.appendChild(link);
+    alerta.classList.remove('hidden');
+    alerta.classList.remove('auth-alerta-sucesso');
+    alerta.classList.add('auth-alerta-erro');
+  }
+
+  function mostrarErroConvite(mensagem) {
+    if (/vinculada a outra organização|conectado com outro e-mail|convite/i.test(mensagem)) {
+      mostrarAlertaComLink('login-alerta', mensagem, 'Ir para o meu painel', 'dashboard.html');
+      return true;
+    }
+    const alerta = document.getElementById('login-alerta');
+    if (alerta) {
+      alerta.textContent = mensagem;
+      alerta.classList.remove('hidden');
+      alerta.classList.add('auth-alerta-erro');
+    }
+    return false;
   }
 
   function mostrarAlerta(id, mensagem, tipo) {
@@ -177,6 +221,11 @@
         '. Use o e-mail do convite.';
     }
 
+    const loginLink = document.getElementById('convite-login-link');
+    if (loginLink) loginLink.href = urlLoginComConvite(conviteToken);
+    const loginAviso = document.getElementById('convite-login');
+    if (loginAviso) loginAviso.classList.remove('hidden');
+
     const email = document.getElementById('email');
     if (email) {
       email.value = conviteDados.email || '';
@@ -192,6 +241,31 @@
 
     const btn = document.querySelector('#cadastro-form button[type="submit"]');
     if (btn) btn.textContent = 'Entrar na organização';
+  }
+
+  async function prepararConviteLogin() {
+    if (!document.getElementById('login-form') || !B) return;
+    const token = conviteDaUrl();
+    if (!token) return;
+
+    const aviso = document.getElementById('login-convite-aviso');
+    try {
+      const dados = await B.detalhesConvite(token);
+      if (!dados) {
+        if (aviso) {
+          aviso.textContent = 'Este convite é inválido ou já foi utilizado.';
+          aviso.classList.remove('hidden');
+        }
+        return;
+      }
+      if (aviso) {
+        aviso.textContent = 'Entre com ' + dados.email + ' para aceitar o convite de ' +
+          (dados.organizacao || 'uma organização') + '.';
+        aviso.classList.remove('hidden');
+      }
+    } catch (e) {
+      // Links inválidos não impedem o login normal.
+    }
   }
 
   async function preencherPerfil() {
@@ -251,12 +325,12 @@
       try {
         const email = document.getElementById('email').value.trim();
         const senha = document.getElementById('password').value;
-        await B.login(email, senha);
+        await B.login(email, senha, conviteDaUrl() || null);
         window.location.href = 'dashboard.html';
       } catch (erro) {
         const mensagem = mensagemAuth(erro);
         toast(mensagem, 'erro');
-        if (alerta) {
+        if (!mostrarErroConvite(mensagem) && alerta) {
           alerta.textContent = mensagem;
           alerta.classList.remove('hidden');
         }
@@ -303,19 +377,23 @@
       const titulo = document.getElementById('cadastro-titulo');
       const subtitulo = document.getElementById('cadastro-subtitulo');
       if (!pendente) {
-        toast('Conta criada. Confirme seu e-mail para entrar.', 'sucesso');
-        window.location.href = 'login.html';
+        toast('Se este endereço ainda não tiver conta, enviaremos um link de confirmação.', 'sucesso');
+        window.location.href = urlLoginComConvite(conviteToken);
         return;
       }
 
       emailPendente = email;
       const emailEl = document.getElementById('pendente-email');
       if (emailEl) emailEl.textContent = email;
-      if (titulo) titulo.textContent = 'Confirme seu e-mail';
-      if (subtitulo) subtitulo.textContent = 'Falta só um passo para acessar o Gestlux.';
+      if (titulo) titulo.textContent = 'Verifique seu e-mail';
+      if (subtitulo) subtitulo.textContent = 'Se este endereço ainda não tiver conta, enviaremos um link de confirmação.';
+      const loginPendente = document.getElementById('pendente-login');
+      if (loginPendente) loginPendente.href = urlLoginComConvite(conviteToken);
       form.classList.add('hidden');
       const convite = document.getElementById('convite-aviso');
       if (convite) convite.classList.add('hidden');
+      const conviteLogin = document.getElementById('convite-login');
+      if (conviteLogin) conviteLogin.classList.add('hidden');
       pendente.classList.remove('hidden');
     }
 
@@ -331,7 +409,7 @@
         reenviar.textContent = 'Enviando...';
         try {
           await B.reenviarConfirmacao(emailPendente);
-          toast('E-mail reenviado. Confira a caixa de entrada e o spam.', 'sucesso');
+          toast('Se houver um cadastro pendente para este e-mail, enviamos um novo link. Confira a caixa de entrada e o spam.', 'sucesso');
           iniciarCooldown(reenviar, textoOriginal, 60);
         } catch (erro) {
           toast(mensagemAuth(erro), 'erro');
@@ -512,6 +590,7 @@
     await preparar();
     avisosDaUrl();
     await aplicarConvite();
+    await prepararConviteLogin();
     atualizarAviso();
     iniciarLogin();
     iniciarCadastro();
@@ -522,13 +601,15 @@
 
     if (document.getElementById('login-form') && B && B.remoto && typeof B.garantirPerfil === 'function') {
       try {
-        const sessao = await B.garantirPerfil();
+        const sessao = await B.garantirPerfil(conviteDaUrl() || null);
         if (sessao) {
           window.location.href = 'dashboard.html';
           return;
         }
       } catch (e) {
-        toast(mensagemAuth(e), 'erro');
+        const mensagem = mensagemAuth(e);
+        toast(mensagem, 'erro');
+        mostrarErroConvite(mensagem);
       }
     }
 

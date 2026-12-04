@@ -346,6 +346,27 @@ if (!/minlength="8"/.test(cadastroHtml) || !/minlength="8"/.test(redefinirHtml))
   falhar('senha mínima deveria ser 8 caracteres no cadastro e na redefinição');
 }
 
+// 13. Convite para e-mail já cadastrado: aviso neutro antes do login e
+// conflito de organização somente depois da autenticação.
+for (const trecho of ['user_already_exists', 'user_already_confirmed', 'garantirPerfil(tokenConvite']) {
+  if (!backend.includes(trecho)) falhar('backend.js não trata convite de conta existente: ' + trecho);
+}
+for (const trecho of ['conviteDaUrl', 'urlLoginComConvite', 'mostrarErroConvite', 'convite-login-link']) {
+  if (!auth.includes(trecho)) falhar('auth.js não trata convite para conta existente: ' + trecho);
+}
+for (const trecho of ['convite-login', 'pendente-login']) {
+  if (!cadastroHtml.includes(trecho)) falhar('cadastro.html não orienta quem já tem conta: ' + trecho);
+}
+if (!loginHtml.includes('login-convite-aviso')) {
+  falhar('login.html não exibe o aviso de convite');
+}
+for (const trecho of ['já pertence a outra organização', 'coalesce(aceito_em, now())']) {
+  if (!schema.includes(trecho)) falhar('schema.sql não reconcilia convite de conta existente: ' + trecho);
+}
+if (!/Cada e-mail pode participar de apenas uma organização/.test(dashboard)) {
+  falhar('dashboard.js não explica a regra de uma organização por e-mail');
+}
+
 if (erros.length) {
   console.error('Falhas de verificação:');
   for (const e of erros) console.error(' - ' + e);

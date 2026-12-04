@@ -370,6 +370,7 @@ as $$
 declare
   v_conv public.convites%rowtype;
   v_uid uuid;
+  v_org_atual uuid;
 begin
   v_uid := auth.uid();
   if v_uid is null then
@@ -387,8 +388,22 @@ begin
   if lower(trim(p_email_usuario)) <> v_conv.email then
     raise exception 'Use o e-mail do convite para aceitá-lo.';
   end if;
-  if exists (select 1 from public.perfis where id = v_uid) then
-    raise exception 'Este usuário já pertence a uma organização.';
+
+  select organizacao_id into v_org_atual
+  from public.perfis
+  where id = v_uid;
+
+  if v_org_atual is not null then
+    if v_org_atual = v_conv.organizacao_id then
+      -- Reenvio do mesmo convite para quem já está na organização:
+      -- apenas reconcilia o status, sem duplicar o perfil.
+      update public.convites
+      set status = 'aceito', aceito_em = coalesce(aceito_em, now())
+      where id = v_conv.id;
+      return;
+    end if;
+
+    raise exception 'Esta conta já pertence a outra organização. Cada e-mail pode participar de apenas uma organização.';
   end if;
 
   insert into public.perfis (id, organizacao_id, nome, email, papel)
