@@ -41,6 +41,7 @@ CI leve: cada push roda `node scripts/check.js` no GitHub (sintaxe, referências
 - Indicadores, estoque, vendas, relatórios e CSV usam dados reais quando conectado.
 - Demo Rápida gera uma projeção ilustrativa a partir das respostas.
 - Autenticação por e-mail: cadastro com confirmação, reenvio do link, recuperação e redefinição de senha (`recuperar-senha.html` e `redefinir-senha.html`). Requer SMTP customizado no Supabase (Resend ou Gmail) e a opção **Confirm email** ativa no painel. Convites de funcionário continuam por link copiado.
+- Cada e-mail pode participar de apenas uma organização. Convite para e-mail já cadastrado mostra um aviso neutro antes do login (sem revelar se a conta existe); depois da autenticação, o sistema informa se a conta já está na organização do convite ou em outra.
 - Perfil com foto, estatísticas de vendas e exclusão de conta (própria ou por admin).
 - Não há cliente pagante nem piloto real ainda: use “pronto para o primeiro piloto”.
 - NF-e, prontuário e integrações marcadas como “em breve” não estão implementados.
