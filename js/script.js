@@ -48,8 +48,11 @@
 
     chips.forEach(function (chip) {
       chip.addEventListener('click', function () {
-        chips.forEach(function (c) { c.classList.remove('active'); });
-        chip.classList.add('active');
+        chips.forEach(function (c) {
+          const ativo = c === chip;
+          c.classList.toggle('active', ativo);
+          c.setAttribute('aria-pressed', String(ativo));
+        });
         renderizarModulos(chip.getAttribute('data-filter'));
       });
     });

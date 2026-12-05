@@ -72,10 +72,10 @@
       id: 8,
       status: 'disponivel',
       tema: 'varejo',
-      titulo: 'PDV e Vendas',
+      titulo: 'Registro de Vendas',
       icone: 'fa-solid fa-cash-register',
-      descricao: 'Ponto de venda integrado, pedidos e relatórios de vendas por canal.',
-      tags: ['PDV', 'Vendas', 'Relatórios']
+      descricao: 'Registre vendas com baixa automática de estoque, acompanhe o total por vendedor e exporte as movimentações em CSV.',
+      tags: ['Vendas', 'Baixa de estoque', 'CSV']
     }
   ];
 
@@ -149,13 +149,13 @@
       nomePadrao: 'Loja Central',
       icon: 'fa-solid fa-store',
       cor: '#d97706',
-      metrica1: 'R$ 67.890',
+      metrica1: 'R$ 2.430',
       metrica1Label: 'Vendas no dia',
       metrica2: '340',
       metrica2Label: 'Itens em estoque',
       metrica3: '12',
       metrica3Label: 'Baixo estoque',
-      metrica4: '9',
+      metrica4: '30',
       metrica4Label: 'Vendas registradas',
       recentes: [
         { item: 'Camiseta Básica', detalhe: '3 unidades', valor: 'R$ 239,70' },
