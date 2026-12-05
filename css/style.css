@@ -389,23 +389,6 @@ img {
   margin-top: 0.25rem;
 }
 
-.chart-placeholder {
-  background: var(--fundo-suave);
-  border: 1px dashed var(--borda);
-  border-radius: 10px;
-  padding: 1.5rem;
-  text-align: center;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
-}
-
-.chart-placeholder i {
-  display: block;
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
-  color: var(--cor-secundaria);
-}
-
 /* Seções gerais */
 .section-header {
   text-align: center;
