@@ -2787,18 +2787,6 @@ img {
   color: var(--texto-suave);
 }
 
-/* Rodapé */
-.footer-links {
-  display: flex;
-  gap: 1.5rem;
-  font-size: 0.9rem;
-  color: var(--texto-suave);
-}
-
-.footer-links a:hover {
-  color: var(--cor-primaria);
-}
-
 @media (max-width: 520px) {
   .nav-actions .btn-entrar {
     display: none;
