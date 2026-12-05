@@ -8,7 +8,7 @@
   const configPorSetor = G.configPorSetor || {};
   const perguntasPorSetor = G.perguntasPorSetor || {};
 
-  let currentTema = 'empresarial';
+  let currentTema = 'varejo';
   let currentStep = 0;
   let answers = {};
   let els = {};
@@ -216,9 +216,9 @@
     } else {
       const produtos = perfil.produtos || PADRAO_PERFIL.varejo.produtos;
       const ticket = perfil.ticket || 79.9;
-      const vendasDia = Math.round(67890 * escala * fator);
+      const vendasDia = Math.round(2430 * escala * fator);
       const baixoEstoque = Math.max(1, Math.ceil(tamanho * 0.035));
-      const vendas = Math.max(1, Math.round(9 * escala * fator));
+      const vendas = Math.max(1, Math.round(vendasDia / ticket));
       metricas = [
         { valor: moedaCurta.format(vendasDia), label: cfg.metrica1Label, icone: 'fa-chart-line' },
         { valor: inteiro.format(tamanho), label: cfg.metrica2Label, icone: 'fa-boxes-stacked' },
@@ -407,7 +407,7 @@
       });
     }
 
-    selecionarTema('empresarial');
+    selecionarTema('varejo');
   }
 
   if (document.readyState === 'loading') {
