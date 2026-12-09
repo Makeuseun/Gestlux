@@ -1680,6 +1680,10 @@
     }
     viewAtual = nome;
 
+    window.scrollTo(0, 0);
+    const conteudo = document.querySelector('.dashboard-content');
+    if (conteudo) conteudo.scrollTop = 0;
+
     document.querySelectorAll('.view').forEach(function (view) {
       view.classList.toggle('hidden', view.id !== 'view-' + nome);
     });

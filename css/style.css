@@ -2796,3 +2796,219 @@ img {
     display: block;
   }
 }
+
+/* ===========================
+   DASHBOARD RESPONSIVO
+   =========================== */
+
+/* Grids precisam poder encolher abaixo do conteúdo mínimo (tabelas e textos). */
+.dashboard-content,
+.metric-card,
+.metric-data,
+.dashboard-grid > *,
+.pessoas-grid > * {
+  min-width: 0;
+}
+
+.metrics-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.dashboard-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr);
+}
+
+.modal {
+  z-index: 200;
+}
+
+@media (max-width: 1100px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-grid,
+  .pessoas-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Barra superior compacta no lugar da sidebar vertical. */
+@media (max-width: 900px) {
+  .dashboard-layout {
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+
+  .dashboard-content {
+    height: auto;
+    overflow: visible;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    border-right: 0;
+    border-bottom: 1px solid var(--borda);
+  }
+
+  .sidebar-brand {
+    flex: 0 0 auto;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 0;
+  }
+
+  .sidebar-nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.25rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .sidebar-nav ul {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .sidebar-nav .nav-label {
+    display: none;
+  }
+
+  .sidebar-nav .nav-item {
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    white-space: nowrap;
+    font-size: 1rem;
+  }
+
+  .sidebar-nav .nav-item i {
+    width: auto;
+  }
+
+  .sidebar-footer {
+    flex: 0 0 auto;
+    padding: 0.5rem;
+    border-top: 0;
+    border-left: 1px solid var(--borda);
+  }
+
+  .sidebar-footer .btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .dashboard-header {
+    position: static;
+    padding: 1rem;
+  }
+
+  .header-title h1 {
+    font-size: 1.35rem;
+  }
+}
+
+/* No tablet a barra tem espaço de sobra: distribui os ícones. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .sidebar-nav ul {
+    justify-content: space-evenly;
+  }
+}
+
+/* Celular: navegação só com ícones e tabelas mais compactas. */
+@media (max-width: 700px) {
+  .brand-name {
+    display: none;
+  }
+
+  .sidebar-brand {
+    padding: 0.5rem;
+  }
+
+  .sidebar-footer .logout-label {
+    display: none;
+  }
+
+  .sidebar-footer .btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    font-size: 1rem;
+  }
+
+  .view-panel {
+    padding: 1rem;
+  }
+
+  .data-table {
+    font-size: 0.8rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.5rem 0.45rem;
+  }
+
+  .table-responsive {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .estoque-lista .data-table th:first-child,
+  .estoque-lista .data-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--fundo-card);
+    box-shadow: 1px 0 0 var(--borda);
+  }
+
+  .estoque-lista .data-table th:first-child {
+    z-index: 2;
+  }
+
+  .estoque-lista .data-table tr:hover td:first-child {
+    background: var(--fundo-suave);
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-header {
+    padding: 0.85rem 1rem;
+  }
+
+  .header-flex {
+    gap: 0.75rem;
+  }
+
+  #view-subtitle {
+    display: none;
+  }
+
+  .header-title h1 {
+    margin-bottom: 0;
+  }
+
+  .metrics-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .dashboard-grid {
+    gap: 1rem;
+    padding: 1rem;
+  }
+}
