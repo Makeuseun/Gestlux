@@ -1760,18 +1760,21 @@ img {
   color: var(--cor-sucesso);
 }
 
-.auth-esqueci {
-  margin: -0.25rem 0 1rem;
-  text-align: right;
-  font-size: 0.82rem;
+.auth-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
 }
 
-.auth-esqueci a {
+.auth-esqueci {
+  margin-left: auto;
+  font-size: 0.85rem;
   color: var(--cor-primaria);
   font-weight: 500;
 }
 
-.auth-esqueci a:hover {
+.auth-esqueci:hover {
   text-decoration: underline;
 }
 
