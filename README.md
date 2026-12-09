@@ -20,16 +20,9 @@ Contas de demonstração no Supabase (ambas com a senha `Demo@12345`):
 ## Supabase
 
 1. Rode `supabase/schema.sql` no SQL Editor.
-2. Crie os usuários demo no Auth (veja abaixo).
+2. Em **Authentication → Users**, crie `demo@gestlux.com.br` e `operador@gestlux.com.br` com **Auto Confirm User** marcado.
 3. Rode `supabase/seed.sql` **depois** dos usuários.
 4. Preencha `js/config.js` com a Project URL e a chave `sb_publishable_...`.
-
-### Dados da apresentação
-
-`supabase/demo-banca.sql` prepara as duas organizações da demo (Loja Central com admin e Loja Norte com operador), incluindo produtos e vendas dos últimos 30 dias. Antes de rodá-lo:
-
-1. Em **Authentication → Users**, crie `demo@gestlux.com.br` e `operador@gestlux.com.br` com **Auto Confirm User** marcado.
-2. Rode `supabase/demo-banca.sql` no SQL Editor.
 
 ### E-mail e autenticação
 
