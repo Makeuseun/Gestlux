@@ -193,8 +193,17 @@
       avatar.alt = 'Avatar de ' + nome;
     }
 
+    const nomeSidebar = document.getElementById('perfil-sidebar-nome');
+    if (nomeSidebar) nomeSidebar.textContent = nome;
+
+    const cargoSidebar = document.getElementById('perfil-sidebar-cargo');
+    if (cargoSidebar) cargoSidebar.textContent = papel;
+
     const gatilho = document.getElementById('perfil-gatilho');
-    if (gatilho) gatilho.title = nome + ' · ' + papel;
+    if (gatilho) {
+      gatilho.title = nome + ' · ' + papel;
+      gatilho.setAttribute('aria-label', 'Abrir meu perfil de ' + nome + ' · ' + papel);
+    }
   }
 
   function atualizarCabecalho() {
