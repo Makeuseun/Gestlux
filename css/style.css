@@ -956,8 +956,8 @@ img {
 
 .sidebar-brand {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 0.75rem;
   padding: 1.25rem;
   border-bottom: 1px solid var(--borda);
@@ -973,25 +973,53 @@ img {
 .perfil-gatilho {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 2px solid transparent;
-  border-radius: 50%;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
   background: transparent;
+  text-align: left;
   cursor: pointer;
   transition: var(--transicao);
-  flex-shrink: 0;
 }
 
 .perfil-gatilho:hover,
 .perfil-gatilho:focus-visible {
-  border-color: var(--cor-primaria);
+  border-color: var(--borda);
+  background: var(--fundo-suave);
   outline: none;
 }
 
 .perfil-gatilho .user-avatar {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.perfil-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.perfil-nome,
+.perfil-cargo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.perfil-nome {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.perfil-cargo {
+  font-size: 0.72rem;
+  color: var(--texto-suave);
 }
 
 .brand-name {
@@ -2863,8 +2891,26 @@ img {
 
   .sidebar-brand {
     flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
     padding: 0.5rem 0.75rem;
     border-bottom: 0;
+  }
+
+  .perfil-gatilho {
+    width: auto;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 50%;
+  }
+
+  .perfil-gatilho .user-avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .perfil-info {
+    display: none;
   }
 
   .sidebar-nav {
